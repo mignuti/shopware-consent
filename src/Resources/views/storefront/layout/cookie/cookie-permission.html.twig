@@ -1,0 +1,8 @@
+{% sw_extends '@Storefront/storefront/layout/cookie/cookie-permission.html.twig' %}
+
+{# Mignuti Consent replaces Shopware's cookie bar (its cookies are kept in sync by shopware-bridge.js). #}
+{% block layout_cookie_permission_inner %}
+    {% if mignutiConsent is not defined or not mignutiConsent %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

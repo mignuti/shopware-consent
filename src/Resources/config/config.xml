@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+    <!-- Mignuti Consent – settings (Extensions → My extensions → Mignuti Consent → Configure; per sales channel).
+         Texts of banner and dialog: Settings → Snippets, prefix "mignutiConsent." (DE/EN shipped). -->
+    <!-- (inside <config>: from 6.7.x the reader takes the first node of the document as the root) -->
+
+    <card>
+        <title>Banner</title>
+        <title lang="de-DE">Banner</title>
+
+        <input-field type="bool">
+            <name>active</name>
+            <label>Show Mignuti banner (replaces Shopware's cookie bar)</label>
+            <label lang="de-DE">Mignuti-Banner anzeigen (ersetzt die Cookie-Leiste von Shopware)</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>catPreferences</name>
+            <label>Category "Preferences"</label>
+            <label lang="de-DE">Kategorie „Komfort“</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>catStatistics</name>
+            <label>Category "Statistics"</label>
+            <label lang="de-DE">Kategorie „Statistik“</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>catMarketing</name>
+            <label>Category "Marketing"</label>
+            <label lang="de-DE">Kategorie „Marketing“</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="textarea">
+            <name>map</name>
+            <label>Category per cookie (optional)</label>
+            <label lang="de-DE">Kategorie je Cookie (optional)</label>
+            <helpText>One line per cookie of Shopware's cookie consent: cookie:category (necessary, preferences, statistics, marketing), e.g. "wishlist-enabled:necessary". Without a line: known cookies (YouTube/Vimeo → marketing, Google Analytics → statistics), otherwise the Shopware group; unknown → marketing.</helpText>
+            <helpText lang="de-DE">Eine Zeile je Cookie aus dem Cookie-Consent von Shopware: cookie:kategorie (necessary, preferences, statistics, marketing), z. B. „wishlist-enabled:necessary“. Ohne Zeile: bekannte Cookies (YouTube/Vimeo → Marketing, Google Analytics → Statistik), sonst die Shopware-Gruppe; unbekannte → Marketing.</helpText>
+        </input-field>
+        <input-field type="bool">
+            <name>consentMode</name>
+            <label>Google Consent Mode v2 (default "denied", update after the decision)</label>
+            <label lang="de-DE">Google Consent Mode v2 (Standard „denied“, Update nach der Entscheidung)</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>embeds</name>
+            <label>2-click placeholders for YouTube, Vimeo and Google Maps iframes</label>
+            <label lang="de-DE">2-Klick-Platzhalter für iframes von YouTube, Vimeo und Google Maps</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>fab</name>
+            <label>Floating button "Privacy" (withdraw at any time)</label>
+            <label lang="de-DE">Schwebender Knopf „Datenschutz“ (Widerruf jederzeit)</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="text">
+            <name>privacyUrl</name>
+            <label>Privacy policy URL (optional)</label>
+            <label lang="de-DE">URL der Datenschutzerklärung (optional)</label>
+            <helpText>Empty: the privacy page from Settings → Basic information.</helpText>
+            <helpText lang="de-DE">Leer: die Datenschutzseite aus Einstellungen → Stammdaten.</helpText>
+        </input-field>
+        <input-field type="text">
+            <name>imprintUrl</name>
+            <label>Imprint URL (optional)</label>
+            <label lang="de-DE">URL des Impressums (optional)</label>
+            <helpText>Empty: the imprint page from Settings → Basic information.</helpText>
+            <helpText lang="de-DE">Leer: die Impressumsseite aus Einstellungen → Stammdaten.</helpText>
+        </input-field>
+        <input-field type="bool">
+            <name>legalNoBanner</name>
+            <label>No banner on the privacy policy and imprint pages (visitors can read them first; the dialog stays available via links to #consent-settings)</label>
+            <label lang="de-DE">Kein Banner auf Datenschutzerklärung und Impressum (Besucher können sie zuerst lesen; der Dialog bleibt über Links auf #consent-settings erreichbar)</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+        <input-field type="text">
+            <name>version</name>
+            <label>Version of the settings</label>
+            <label lang="de-DE">Version der Einstellungen</label>
+            <defaultValue>1</defaultValue>
+            <helpText>Raise it (e.g. 2) after adding services: every visitor is asked again.</helpText>
+            <helpText lang="de-DE">Nach neuen Diensten erhöhen (z. B. 2): alle Besucher werden erneut gefragt.</helpText>
+        </input-field>
+        <input-field type="int">
+            <name>days</name>
+            <label>Lifetime of the decision (days)</label>
+            <label lang="de-DE">Speicherdauer der Entscheidung (Tage)</label>
+            <defaultValue>365</defaultValue>
+            <min>1</min>
+            <max>730</max>
+        </input-field>
+        <input-field type="bool">
+            <name>cookiebot</name>
+            <label>Cookiebot compatibility (data-cookieconsent markup, window.Cookiebot, Cookiebot events)</label>
+            <label lang="de-DE">Cookiebot-Kompatibilität (Markup data-cookieconsent, window.Cookiebot, Cookiebot-Ereignisse)</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Services in the dialog</title>
+        <title lang="de-DE">Dienste im Dialog</title>
+
+        <input-field type="textarea">
+            <name>services</name>
+            <label>Services from the catalog (optional)</label>
+            <label lang="de-DE">Dienste aus dem Katalog (optional)</label>
+            <helpText>One catalog key per line, optionally with a category: key:category (necessary, preferences, statistics, marketing), e.g. "ga4" or "gtm:marketing". Listed in the dialog tab "Details" with provider, purpose and cookies. Filled by the site scan and the import (Settings → Extensions → Mignuti Consent).</helpText>
+            <helpText lang="de-DE">Ein Katalog-Schlüssel je Zeile, optional mit Kategorie: schlüssel:kategorie (necessary, preferences, statistics, marketing), z. B. „ga4“ oder „gtm:marketing“. Erscheinen im Dialog unter „Details“ mit Anbieter, Zweck und Cookies. Füllen lässt sich die Liste über die Website-Prüfung und den Import (Einstellungen → Erweiterungen → Mignuti Consent).</helpText>
+        </input-field>
+        <input-field type="textarea">
+            <name>customServices</name>
+            <label>Own services (JSON, optional)</label>
+            <label lang="de-DE">Eigene Dienste (JSON, optional)</label>
+            <helpText>Services the catalog does not know, as a JSON list: [{"name": "…", "provider": "…", "category": "statistics", "purpose": "…", "privacy": "https://…", "cookies": [{"name": "…", "type": "cookie", "duration": "…", "purpose": "…"}]}]. Written by the import.</helpText>
+            <helpText lang="de-DE">Dienste, die der Katalog nicht kennt, als JSON-Liste: [{"name": "…", "provider": "…", "category": "statistics", "purpose": "…", "privacy": "https://…", "cookies": [{"name": "…", "type": "cookie", "duration": "…", "purpose": "…"}]}]. Wird vom Import gefüllt.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Design</title>
+        <title lang="de-DE">Gestaltung</title>
+
+        <input-field type="colorpicker">
+            <name>accent</name>
+            <label>Accent colour (buttons; contrast is corrected automatically)</label>
+            <label lang="de-DE">Akzentfarbe (Knöpfe; Kontrast wird automatisch korrigiert)</label>
+            <defaultValue>#0f6b5c</defaultValue>
+        </input-field>
+        <input-field type="single-select">
+            <name>scheme</name>
+            <label>Colour scheme</label>
+            <label lang="de-DE">Farbschema</label>
+            <defaultValue>light</defaultValue>
+            <options>
+                <option><id>light</id><name>Light</name><name lang="de-DE">Hell</name></option>
+                <option><id>dark</id><name>Dark</name><name lang="de-DE">Dunkel</name></option>
+                <option><id>auto</id><name>Automatic (system setting)</name><name lang="de-DE">Automatisch (Systemeinstellung)</name></option>
+            </options>
+        </input-field>
+        <input-field type="single-select">
+            <name>layout</name>
+            <label>Layout</label>
+            <label lang="de-DE">Darstellung</label>
+            <defaultValue>bar</defaultValue>
+            <options>
+                <option><id>bar</id><name>Bar at the bottom</name><name lang="de-DE">Leiste unten</name></option>
+                <option><id>box</id><name>Box at the bottom left</name><name lang="de-DE">Box unten links</name></option>
+            </options>
+        </input-field>
+        <input-field type="single-select">
+            <name>radius</name>
+            <label>Corners</label>
+            <label lang="de-DE">Ecken</label>
+            <defaultValue>soft</defaultValue>
+            <options>
+                <option><id>soft</id><name>Slightly rounded</name><name lang="de-DE">Leicht gerundet</name></option>
+                <option><id>sharp</id><name>Square</name><name lang="de-DE">Eckig</name></option>
+                <option><id>round</id><name>Round</name><name lang="de-DE">Rund</name></option>
+            </options>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Consent log</title>
+        <title lang="de-DE">Einwilligungsnachweis</title>
+
+        <input-field type="bool">
+            <name>log</name>
+            <label>Log every decision (random consent ID, choice, time, page – no IP address, no user agent)</label>
+            <label lang="de-DE">Jede Entscheidung protokollieren (zufällige Einwilligungs-ID, Auswahl, Zeit, Seite – keine IP-Adresse, keine Browserkennung)</label>
+            <defaultValue>true</defaultValue>
+            <helpText>View and chain check: Settings → Extensions → Mignuti Consent (CSV export with Pro).</helpText>
+            <helpText lang="de-DE">Ansicht und Prüfung der Hash-Kette: Einstellungen → Erweiterungen → Mignuti Consent (CSV-Export mit Pro).</helpText>
+        </input-field>
+        <input-field type="int">
+            <name>logDays</name>
+            <label>Retention (days, 0 = keep)</label>
+            <label lang="de-DE">Aufbewahrung (Tage, 0 = behalten)</label>
+            <defaultValue>1095</defaultValue>
+            <min>0</min>
+            <max>36500</max>
+        </input-field>
+        <input-field type="bool">
+            <name>unclassified</name>
+            <label>Report unclassified cookies (names only, at most once a day per browser)</label>
+            <label lang="de-DE">Nicht zugeordnete Cookies melden (nur Namen, höchstens einmal täglich je Browser)</label>
+            <defaultValue>true</defaultValue>
+            <helpText>After a decision the browser reports names of cookies and storage items that no service in the dialog declares – never values, no IP address. Assign or ignore them in Settings → Extensions → Mignuti Consent.</helpText>
+            <helpText lang="de-DE">Nach einer Entscheidung meldet der Browser die Namen von Cookies und Speichereinträgen, die kein Dienst im Dialog nennt – nie Werte, keine IP-Adresse. Zuordnen oder ignorieren unter Einstellungen → Erweiterungen → Mignuti Consent.</helpText>
+        </input-field>
+    </card>
+    <card>
+        <title>Licence (Pro)</title>
+        <title lang="de-DE">Lizenz (Pro)</title>
+
+        <input-field type="text">
+            <name>licenseKey</name>
+            <label>Licence key Mignuti Consent Pro</label>
+            <label lang="de-DE">Lizenzschlüssel Mignuti Consent Pro</label>
+            <placeholder>MIGP1-…</placeholder>
+            <helpText>Optional. Pro adds the site scan, the import from Cookiebot and the CSV export of the consent log. Enter the key under "All sales channels"; it is checked offline, nothing is sent. Status: Settings → Extensions → Mignuti Consent.</helpText>
+            <helpText lang="de-DE">Optional. Pro ergänzt die Website-Prüfung, den Import aus Cookiebot und den CSV-Export des Einwilligungsnachweises. Den Schlüssel unter „Alle Verkaufskanäle“ eintragen; er wird offline geprüft, nichts wird übertragen. Status: Einstellungen → Erweiterungen → Mignuti Consent.</helpText>
+        </input-field>
+    </card>
+</config>

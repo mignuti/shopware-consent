@@ -1,0 +1,13 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{#
+    Mignuti Consent: banner, settings dialog, floating button, their JSON configuration and the deferred script at the
+    end of <body>. Rendered by StorefrontSubscriber/Renderer (every value escaped there) – hence |raw.
+#}
+{% block base_body_script %}
+    {{ parent() }}
+    {% if mignutiConsent is defined and mignutiConsent %}
+        {{ mignutiConsent.body|raw }}
+        {{ mignutiConsent.scripts|raw }}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "base": "/bundles/mignuticonsent/administration/",
+  "entryPoints": {
+    "mignuti-consent": {
+      "css": [],
+      "dynamic": [],
+      "js": [
+        "/bundles/mignuticonsent/administration/js/mignuti-consent.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": ["7.1.0", 7, 1, 0],
+  "viteServer": null
+}

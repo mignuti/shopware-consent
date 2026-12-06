@@ -1,0 +1,26 @@
+{
+    "mignutiConsent": {
+        "bannerTitle": "Datenschutz-Einstellungen",
+        "bannerText": "Wir nutzen notwendige Cookies. Komfort-, Statistik- und Marketingdienste laden wir nur mit Ihrer Einwilligung; dabei können Daten auch in Drittländer wie die USA gelangen. Sie können Ihre Auswahl jederzeit ändern.",
+        "accept": "Akzeptieren",
+        "reject": "Ablehnen",
+        "settings": "Einstellungen",
+        "dialogTitle": "Datenschutz-Einstellungen",
+        "dialogText": "Wählen Sie, welche Dienste wir nutzen dürfen. Ihre Einwilligung können Sie hier jederzeit mit Wirkung für die Zukunft widerrufen.",
+        "save": "Auswahl speichern",
+        "acceptAll": "Alle akzeptieren",
+        "rejectAll": "Alle ablehnen",
+        "necessaryLabel": "Notwendig",
+        "necessaryDesc": "Für den Betrieb der Website erforderlich, z. B. um diese Auswahl zu speichern. Immer aktiv.",
+        "preferencesLabel": "Komfort",
+        "preferencesDesc": "Merkt sich Einstellungen wie Sprache oder Region, damit die Website komfortabler ist.",
+        "statisticsLabel": "Statistik",
+        "statisticsDesc": "Hilft uns zu verstehen, wie Besucher die Website nutzen, damit wir sie verbessern können.",
+        "marketingLabel": "Marketing",
+        "marketingDesc": "Dienste von Werbe- und Social-Media-Partnern (z. B. Google, LinkedIn, Meta) und eingebettete Videos (YouTube). Sie können Ihr Verhalten über Websites hinweg auswerten; Daten können in die USA übermittelt werden.",
+        "privacyLink": "Datenschutzerklärung",
+        "imprintLink": "Impressum",
+        "fabLabel": "Datenschutz",
+        "aboutText": "Cookies sind kleine Textdateien, die eine Website in Ihrem Browser speichert. Ähnlich arbeiten der lokale Speicher (localStorage) und der Sitzungsspeicher (sessionStorage) des Browsers. Manche davon sind für den Betrieb der Website notwendig, zum Beispiel um Ihre Auswahl in diesem Dialog zu speichern.\n\nNotwendige Cookies setzen wir ohne Einwilligung ein, weil die Website sonst nicht wie gewünscht funktioniert (§ 25 Abs. 2 TDDDG). Alle anderen Cookies und Dienste nutzen wir nur mit Ihrer Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Welche Dienste das sind, steht im Reiter „Details“.\n\nSie können Ihre Auswahl jederzeit ändern oder widerrufen, über den Knopf „Datenschutz“ oder einen Link „Datenschutz-Einstellungen“ auf der Website. Der Widerruf gilt für die Zukunft.\n\nIhre Einwilligungs-ID steht unten in diesem Dialog. Wenn Sie uns wegen Ihrer Einwilligung schreiben, nennen Sie bitte diese ID, damit wir Ihren Eintrag finden. Mehr dazu in unserer Datenschutzerklärung."
+    }
+}

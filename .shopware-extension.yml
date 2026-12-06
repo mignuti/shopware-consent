@@ -1,0 +1,166 @@
+# Store listing of Mignuti Consent (shopware-cli: `shopware-cli account producer extension info push .`).
+# Texts follow § 5 UWG: the plugin helps/supports – no "abmahnsicher", "100 % rechtssicher", "garantiert".
+# Screenshots: store/images (not part of the plugin ZIP, see shopware/tools/build-plugin-zip.py).
+compatibility_date: "2026-12-03"
+store:
+  availabilities:
+    - German
+    - International
+  default_locale: de_DE
+  localizations:
+    - de_DE
+    - en_GB
+  type: extension
+  icon: src/Resources/config/plugin.png
+  automatic_bugfix_version_compatibility: true
+  meta_title:
+    de: Mignuti Consent – Cookie-Banner mit Nachweis
+    en: Mignuti Consent – cookie banner with consent log
+  meta_description:
+    de: Opt-in-Cookie-Banner für Shopware 6 mit gleichwertigem Ablehnen, Google Consent Mode v2, 2-Klick-Videos, Website-Prüfung und Einwilligungsnachweis.
+    en: Opt-in cookie banner for Shopware 6 with an equal reject button, Google Consent Mode v2, 2-click videos, site scan and a tamper-evident consent log.
+  description:
+    de: |
+      <p><strong>Mignuti Consent</strong> ersetzt die Cookie-Leiste von Shopware durch einen Banner mit echter Einwilligung (Opt-in) – und lässt den Cookie-Consent von Shopware im Hintergrund weiterlaufen. Shopware-Funktionen und andere Erweiterungen, die ihre Cookies abfragen (Google Analytics, Merkzettel, PayPal, Matomo, YouTube-Element …), funktionieren unverändert weiter.</p>
+      <p>„Akzeptieren“, „Ablehnen“ und „Einstellungen“ stehen gleichwertig auf der ersten Ebene, vorbelegt ist „abgelehnt“. Der Dialog zeigt je Kategorie alle Dienste mit Anbieter, Zweck, Cookies und Drittland. Jede Entscheidung landet mit zufälliger Einwilligungs-ID im Nachweis – ohne IP-Adresse, gegen nachträgliche Änderung per Hash-Kette gesichert, als CSV exportierbar.</p>
+      <p>Videos und Karten in Artikelbeschreibungen und CMS-Texten werden durch einen 2-Klick-Platzhalter ersetzt. Google Consent Mode v2 ist eingebaut. Die Website-Prüfung findet Dienste anderer Anbieter im Shop und schlägt sie aus einem Katalog mit 120 Diensten vor; der Platzhalter <code>[mignuti_consent_table]</code> erzeugt daraus eine Cookie-Tabelle für die Datenschutzerklärung.</p>
+      <p>Alle Dateien kommen vom eigenen Shop – das Plugin lädt nichts von fremden Servern und sendet keine Daten an uns. Entwickelt in Deutschland von Mignuti Media.</p>
+      <p><em>Das Plugin hilft, Einwilligungen nach DSGVO und TDDDG einzuholen und nachzuweisen. Ob ein Shop insgesamt rechtskonform ist, hängt von seinen Diensten, Texten und der Datenschutzerklärung ab.</em></p>
+    en: |
+      <p><strong>Mignuti Consent</strong> replaces Shopware's cookie bar with a banner that asks for real opt-in consent – while Shopware's cookie consent keeps running in the background. Shopware features and other extensions that check their cookie (Google Analytics, wishlist, PayPal, Matomo, YouTube element …) keep working.</p>
+      <p>"Accept", "Reject" and "Settings" are equal on the first layer, the default is "rejected". The dialog lists every service per category with provider, purpose, cookies and third country. Every decision is stored with a random consent ID – without IP address, protected against later changes by a hash chain, exportable as CSV.</p>
+      <p>Videos and maps in product descriptions and CMS texts are replaced by a 2-click placeholder. Google Consent Mode v2 is built in. The site scan finds services of other providers in the shop and suggests them from a catalog of 120 services; the marker <code>[mignuti_consent_table]</code> turns them into a cookie table for the privacy policy.</p>
+      <p>All files are served by the shop itself – the plugin loads nothing from third-party servers and sends no data to us. Made in Germany by Mignuti Media.</p>
+      <p><em>The plugin helps to obtain and document consent under GDPR and TDDDG. Whether a shop as a whole complies depends on its services, texts and privacy policy.</em></p>
+  installation_manual:
+    de: |
+      <ol>
+      <li>Erweiterung installieren und aktivieren.</li>
+      <li>Erweiterungen → Meine Erweiterungen → Mignuti Consent → Konfigurieren: Kategorien, Farbe und Darstellung je Verkaufskanal.</li>
+      <li>Einstellungen → Erweiterungen → Mignuti Consent → „Website-Prüfung &amp; Import“: Prüfung starten und gefundene Dienste übernehmen.</li>
+      <li>In die Datenschutzerklärung (CMS-Text) <code>[mignuti_consent_table]</code> schreiben.</li>
+      <li>Texte ändern: Einstellungen → Textbausteine, Präfix <code>mignutiConsent.</code></li>
+      </ol>
+    en: |
+      <ol>
+      <li>Install and activate the extension.</li>
+      <li>Extensions → My extensions → Mignuti Consent → Configure: categories, colour and layout per sales channel.</li>
+      <li>Settings → Extensions → Mignuti Consent → "Website-Prüfung &amp; Import": start the scan and add the services found.</li>
+      <li>Write <code>[mignuti_consent_table]</code> into the privacy policy (CMS text).</li>
+      <li>Change texts: Settings → Snippets, prefix <code>mignutiConsent.</code></li>
+      </ol>
+  tags:
+    de: [Cookie-Banner, DSGVO, Consent, Datenschutz, Consent Mode]
+    en: [cookie banner, GDPR, consent, privacy, consent mode]
+  highlights:
+    de:
+      - Opt-in mit gleichwertigem „Ablehnen“ auf der ersten Ebene
+      - Arbeitet mit dem Cookie-Consent von Shopware und anderen Erweiterungen zusammen
+      - Einwilligungsnachweis ohne IP-Adresse, mit Hash-Kette und CSV-Export
+      - Website-Prüfung und Cookie-Tabelle für die Datenschutzerklärung
+      - Keine Fremd-Requests, barrierefrei (WCAG 2.2 AA)
+    en:
+      - Opt-in with an equal "Reject" on the first layer
+      - Works with Shopware's cookie consent and other extensions
+      - Consent log without IP address, with hash chain and CSV export
+      - Site scan and cookie table for the privacy policy
+      - No third-party requests, accessible (WCAG 2.2 AA)
+  features:
+    de:
+      - Kategorien Notwendig, Komfort, Statistik, Marketing – einzeln abschaltbar
+      - Spiegelt die Entscheidung in Shopwares Cookies (cookie-preference, CookieConfiguration_Update)
+      - Google Consent Mode v2 und Microsoft UET Consent Mode
+      - 2-Klick-Platzhalter für YouTube, Vimeo und Google Maps
+      - Kein Banner auf Datenschutzerklärung und Impressum
+      - Meldet nicht zugeordnete Cookies (nur Namen) zum Zuordnen im Admin
+      - Import aus Cookiebot
+      - Einstellungen je Verkaufskanal, Deutsch und Englisch
+      - Shopware 6.5, 6.6 und 6.7
+    en:
+      - Categories necessary, preferences, statistics, marketing – each can be switched off
+      - Mirrors the decision onto Shopware's cookies (cookie-preference, CookieConfiguration_Update)
+      - Google Consent Mode v2 and Microsoft UET Consent Mode
+      - 2-click placeholders for YouTube, Vimeo and Google Maps
+      - No banner on privacy policy and imprint
+      - Reports unclassified cookies (names only) for assignment in the admin
+      - Import from Cookiebot
+      - Settings per sales channel, German and English
+      - Shopware 6.5, 6.6 and 6.7
+  faq:
+    de:
+      - question: Funktionieren andere Erweiterungen weiter, die den Cookie-Consent von Shopware nutzen?
+        answer: Ja. Jedes Cookie aus Shopwares Cookie-Consent gehört zu einer Kategorie; nach der Entscheidung setzt das Plugin diese Cookies wie Shopwares eigene Leiste. Getestet u. a. mit PayPal und Matomo; ab Shopware 6.7.3 auch mit Erweiterungen, die das neue CookieGroupCollectEvent nutzen.
+        position: 1
+      - question: Lädt das Plugin etwas von fremden Servern?
+        answer: Nein. Skript, Stylesheet und Katalog liegen im Plugin. Der Import aus Cookiebot ruft nur auf Ihren Klick die öffentliche Konfiguration Ihrer Cookiebot-Domaingruppe ab.
+        position: 2
+      - question: Wird die IP-Adresse gespeichert?
+        answer: Nein. Der Nachweis speichert eine zufällige Einwilligungs-ID, die Auswahl, Zeit, Sprache, Seite und Verkaufskanal.
+        position: 3
+    en:
+      - question: Do other extensions that use Shopware's cookie consent keep working?
+        answer: Yes. Every cookie of Shopware's cookie consent belongs to a category; after the decision the plugin sets these cookies like Shopware's own bar. Tested with PayPal and Matomo among others; from Shopware 6.7.3 also with extensions that use the new CookieGroupCollectEvent.
+        position: 1
+      - question: Does the plugin load anything from third-party servers?
+        answer: No. Script, stylesheet and catalog ship with the plugin. The Cookiebot import fetches the public configuration of your Cookiebot domain group only when you click it.
+        position: 2
+      - question: Is the IP address stored?
+        answer: No. The log stores a random consent ID, the choice, time, language, page and sales channel.
+        position: 3
+  images:
+    - file: store/images/01-banner-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: true, en: false }
+      position: 1
+    - file: store/images/01-banner-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: true }
+      position: 2
+    - file: store/images/02-dialog-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 3
+    - file: store/images/02-dialog-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 4
+    - file: store/images/03-details-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 5
+    - file: store/images/03-details-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 6
+    - file: store/images/04-placeholder-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 7
+    - file: store/images/04-placeholder-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 8
+    - file: store/images/06-mobile-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 9
+    - file: store/images/06-mobile-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 10
+    - file: store/images/07-admin-log-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 11
+    - file: store/images/07-admin-log-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 12
+    - file: store/images/08-admin-scan-de.jpg
+      activate: { de: true, en: false }
+      preview: { de: false, en: false }
+      position: 13
+    - file: store/images/08-admin-scan-en.jpg
+      activate: { de: false, en: true }
+      preview: { de: false, en: false }
+      position: 14

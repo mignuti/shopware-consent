@@ -1,0 +1,12 @@
+{% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
+
+{#
+    Mignuti Consent: Google Consent Mode v2 default (before Shopware's analytics snippet and any other tracking script),
+    critical CSS and the preload hint for the banner stylesheet. Rendered by Renderer (escaped there) – hence |raw.
+#}
+{% block layout_head_javascript_tracking %}
+    {% if mignutiConsent is defined and mignutiConsent %}
+        {{ mignutiConsent.head|raw }}
+    {% endif %}
+    {{ parent() }}
+{% endblock %}

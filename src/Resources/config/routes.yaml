@@ -1,0 +1,4 @@
+# Mignuti Consent – routes of the storefront and admin API controllers (PHP attributes).
+mignuti_consent_controllers:
+    resource: ../../Controller/
+    type: attribute

@@ -1,0 +1,26 @@
+{
+    "mignutiConsent": {
+        "bannerTitle": "Privacy settings",
+        "bannerText": "We use necessary cookies. Preference, statistics and marketing services only load with your consent; data may then also reach third countries such as the USA. You can change your choice at any time.",
+        "accept": "Accept",
+        "reject": "Reject",
+        "settings": "Settings",
+        "dialogTitle": "Privacy settings",
+        "dialogText": "Choose which services we may use. You can withdraw your consent here at any time with effect for the future.",
+        "save": "Save selection",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "necessaryLabel": "Necessary",
+        "necessaryDesc": "Required to run the website, e.g. to remember this choice. Always active.",
+        "preferencesLabel": "Preferences",
+        "preferencesDesc": "Remembers settings such as language or region to make the website more convenient.",
+        "statisticsLabel": "Statistics",
+        "statisticsDesc": "Helps us understand how visitors use the website so we can improve it.",
+        "marketingLabel": "Marketing",
+        "marketingDesc": "Services of advertising and social media partners (e.g. Google, LinkedIn, Meta) and embedded videos (YouTube). They may analyse your behaviour across websites; data may be transferred to the USA.",
+        "privacyLink": "Privacy policy",
+        "imprintLink": "Imprint",
+        "fabLabel": "Privacy",
+        "aboutText": "Cookies are small text files that a website stores in your browser. The browser's local storage (localStorage) and session storage (sessionStorage) work in a similar way. Some of them are necessary to run the website, for example to remember your choice in this dialog.\n\nWe use necessary cookies without consent because the website would otherwise not work as intended (Section 25(2) TDDDG). We use all other cookies and services only with your consent (Section 25(1) TDDDG, Art. 6(1)(a) GDPR). The tab \"Details\" lists these services.\n\nYou can change or withdraw your choice at any time, using the \"Privacy\" button or a \"Privacy settings\" link on the website. The withdrawal applies to the future.\n\nYour consent ID is shown at the bottom of this dialog. If you contact us about your consent, please quote this ID so that we can find your entry. More in our privacy policy."
+    }
+}
