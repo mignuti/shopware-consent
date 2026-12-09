@@ -1,3 +1,7 @@
+# 1.2.3
+
+- Dienste-Katalog: umbenannte Anbieter (Leadfeeder/Dealfront, Lime Connect/Userlike, DYMATRIX/econda, VWO/Wingify, rapidmail u. a.) und ihre Datenschutz-Links aktualisiert; neu gemessene Einträge bei YouTube und Vimeo, Cookie-Liste für ADCELL.
+
 # 1.2.2
 
 - Einwilligungsnachweis: Die Aufbewahrungsfrist gilt jetzt für jeden Verkaufskanal einzeln. Bisher löschte ein Kanal mit

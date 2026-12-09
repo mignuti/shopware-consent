@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"checked": "2026-12-06",
+	"checked": "2026-12-09",
 	"note": "Canonical service catalog of Mignuti Consent (WordPress + TYPO3). Facts only from the providers' public documentation (cookieDoc / source). \"laut Anbieter / per provider\" = the provider documents no duration. Copy into the packages with: node tools/consent-services/sync.mjs \"detect\" = hosts (host or host/path prefix, subdomains included) and regex patterns (PCRE-compatible, matched against the raw HTML) used by the site scan (WORD-124).",
 	"services": {
 		"gtm": {
@@ -362,8 +362,8 @@
 					"name": "VISITOR_INFO1_LIVE",
 					"type": "cookie",
 					"duration": {
-						"de": "laut Anbieter",
-						"en": "per provider"
+						"de": "6 Monate ab der letzten Nutzung",
+						"en": "6 months from the user's last use"
 					},
 					"purpose": {
 						"de": "Ermöglicht personalisierte Empfehlungen auf Basis früherer Aufrufe und Suchen sowie Analyse und Werbung (laut Google durch __Secure-YNID ersetzt).",
@@ -482,9 +482,39 @@
 					"source": "observed:www.youtube-nocookie.com",
 					"checked": "2026-12-09",
 					"observed": true
+				},
+				{
+					"name": "VISITOR_PRIVACY_METADATA",
+					"type": "cookie",
+					"duration": {
+						"de": "180 Tage (beobachtet)",
+						"en": "180 days (observed)"
+					},
+					"purpose": {
+						"de": "Beim Einbetten über youtube.com (ohne erweiterten Datenschutzmodus) beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when embedding via youtube.com (without privacy-enhanced mode); purpose not documented."
+					},
+					"source": "observed:youtube.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "LogsDatabaseV2:*",
+					"type": "indexedDB",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Einbetten über youtube.com (ohne erweiterten Datenschutzmodus) beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when embedding via youtube.com (without privacy-enhanced mode); purpose not documented."
+					},
+					"source": "observed:www.youtube.com",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "Google's cookie page lists these as YouTube cookies but does not say which of them are set in privacy-enhanced mode (youtube-nocookie.com). YouTube Help (https://support.google.com/youtube/answer/171780) only says privacy-enhanced mode 'prevents the use of views of embedded YouTube content from influencing the viewer's browsing experience on YouTube' and says nothing about cookies or local storage. localStorage items such as yt-remote-* are NOT documented by Google and are therefore not listed. VISITOR_INFO1_LIVE duration is not stated on the page. Entries marked observed were measured by Mignuti in Chromium on 2026-12-01 and are not provider statements. Measurement 2026-12-09 (fresh Chromium context, youtube-nocookie.com embed, loaded and played 15 s): still no cookies, including partitioned ones; TESTCOOKIESENABLED was not set, so it is not listed. LAST_RESULT_ENTRY_KEY is the localStorage item ytidb::LAST_RESULT_ENTRY_KEY (scanners report it as a cookie); its value carries a YouTube-internal expiration 30 days after creation. IndexedDB database YtIdbMeta appears on load.",
+			"notes": "Google's cookie page lists these as YouTube cookies but does not say which of them are set in privacy-enhanced mode (youtube-nocookie.com). YouTube Help (https://support.google.com/youtube/answer/171780) only says privacy-enhanced mode 'prevents the use of views of embedded YouTube content from influencing the viewer's browsing experience on YouTube' and says nothing about cookies or local storage. localStorage items such as yt-remote-* are NOT documented by Google and are therefore not listed. VISITOR_INFO1_LIVE: the page says it expires 6 months after the last use (checked 2026-12-09; 180 days measured on youtube.com). Entries marked observed were measured by Mignuti in Chromium on 2026-12-01 and are not provider statements. Measurement 2026-12-09 (fresh Chromium context, youtube-nocookie.com embed, loaded and played 15 s): still no cookies, including partitioned ones; TESTCOOKIESENABLED was not set, so it is not listed. LAST_RESULT_ENTRY_KEY is the localStorage item ytidb::LAST_RESULT_ENTRY_KEY (scanners report it as a cookie); its value carries a YouTube-internal expiration 30 days after creation. IndexedDB database YtIdbMeta appears on load.",
 			"detect": {
 				"hosts": [
 					"youtube.com",
@@ -494,7 +524,7 @@
 				],
 				"patterns": []
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"vimeo": {
 			"name": "Vimeo Player",
@@ -602,7 +632,7 @@
 					"source": "https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies"
 				},
 				{
-					"name": "_cf_bm",
+					"name": "__cf_bm",
 					"type": "cookie",
 					"duration": {
 						"de": "30 Minuten",
@@ -612,7 +642,8 @@
 						"de": "Cloudflare-Bot-Management-Cookie für Datenverkehr, der Bot-Kriterien erfüllt.",
 						"en": "Cloudflare bot management cookie for traffic matching bot criteria."
 					},
-					"source": "https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies"
+					"source": "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_cfuvid",
@@ -639,9 +670,114 @@
 						"en": "Cloudflare cookie for bot prevention."
 					},
 					"source": "https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies"
+				},
+				{
+					"name": "__cf_ob",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung (beobachtet)",
+						"en": "session (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "PLAYER_PICOX_SAMPLING_SEED",
+					"type": "localStorage",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "LOCAL_STORAGE_ID_VIMEO_PLAYER",
+					"type": "localStorage",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "LOCAL_STORAGE_ID_PICOX_ID",
+					"type": "localStorage",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "_cfPre_tabId",
+					"type": "sessionStorage",
+					"duration": {
+						"de": "Sitzung (beobachtet)",
+						"en": "session (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "orionV3",
+					"type": "indexedDB",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "picox",
+					"type": "indexedDB",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "Observed when the player loads; purpose not documented."
+					},
+					"source": "observed:player.vimeo.com",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "Vimeo's privacy policy (https://vimeo.com/legal/privacy/policy.md) covers Vimeo.com, Inc. (New York) and names Bending Spoons S.p.A., Via Nino Bonnet 10, 20154 Milan, Italy as local EU representative; it states Vimeo has certified adherence to the DPF Principles. The Vimeo help article spells the Cloudflare cookie '_cf_bm' (Cloudflare itself usually uses '__cf_bm'); kept as documented. With the player's DNT parameter only player_clearance, cf_clearance, _cf_bm and _cfuvid are set (Vimeo considers them essential). Lightweight category 'statistics' because vuid serves analytics; operators may classify Vimeo as marketing.",
+			"notes": "Vimeo's privacy policy (https://vimeo.com/legal/privacy/policy.md) covers Vimeo.com, Inc. (New York) and names Bending Spoons S.p.A., Via Nino Bonnet 10, 20154 Milan, Italy as local EU representative; it states Vimeo has certified adherence to the DPF Principles. The Vimeo help article spells the Cloudflare cookie '_cf_bm' (Cloudflare itself usually uses '__cf_bm'); kept as documented. With the player's DNT parameter only player_clearance, cf_clearance, _cf_bm and _cfuvid are set (Vimeo considers them essential). Lightweight category 'statistics' because vuid serves analytics; operators may classify Vimeo as marketing. Vimeo's player cookie page writes \"_cf_bm\"; measured and documented by Cloudflare is \"__cf_bm\" (2026-12-09). Entries marked observed were measured by Mignuti in Chromium on 2026-12-09 and are not provider statements.",
 			"detect": {
 				"hosts": [
 					"vimeo.com",
@@ -649,7 +785,8 @@
 					"vimeocdn.com"
 				],
 				"patterns": []
-			}
+			},
+			"checked": "2026-12-09"
 		},
 		"metapixel": {
 			"name": "Meta Pixel",
@@ -1396,7 +1533,7 @@
 						"de": "Kennung des Browser-Tabs, um Aufzeichnungen je Tab zuzuordnen.",
 						"en": "ID of the browser tab to attribute recordings per tab."
 					},
-					"source": "https://github.com/microsoft/clarity/blob/master/packages/clarity-js/src/data/metadata.ts"
+					"source": "https://github.com/microsoft/clarity/blob/master/packages/clarity-js/types/data.d.ts"
 				},
 				{
 					"name": "CLID",
@@ -1585,7 +1722,7 @@
 				"de": "Analyse des Nutzerverhaltens mit Heatmaps, Sitzungsaufzeichnungen und Umfragen.",
 				"en": "Analyses user behaviour with heatmaps, session recordings and surveys."
 			},
-			"privacy": "https://www.hotjar.com/legal/policies/privacy/",
+			"privacy": "https://contentsquare.com/privacy-policy/",
 			"cookieDoc": "https://help.hotjar.com/hc/en-us/articles/36819973371409-Cookies-Set-by-the-Hotjar-Tracking-Code",
 			"country": "",
 			"dpf": false,
@@ -1787,7 +1924,7 @@
 					"checked": "2026-12-01"
 				}
 			],
-			"notes": "The official Hotjar cookie article (help.hotjar.com, article 36819973371409) returns HTTP 403 to automated fetches; only fragments were visible via search snippets (the name _hjSessionUser_{site_id}, 'site_id refers to the unique ID allocated to an individual site', Tracking Code cookies are first-party, Hotjar does not track users with cookies disabled). The full list (_hjSession_*, _hjTLDTest, _hjLocalStorageTest, _hjSessionStorageTest, _hjIncludedInSessionSample, _hjHasCachedUserAttributes, ...) and all durations/types could NOT be verified and must be checked manually in a browser before use. hotjar.com/legal/policies/privacy/ now redirects to trust.contentsquare.com (Hotjar incorporated into Contentsquare). Hotjar privacy policy v7.1 (Jan 2024, via search snippet): personal data is 'in most cases' stored in the EU, transfers outside the EU covered by Standard Contractual Clauses - country left empty, dpf null. Hotjar Ltd street address not verified (two different Malta addresses seen in search snippets). Checked again 2026-11-30: help.hotjar.com still answers 403 to automated requests, hotjar.com/legal/policies/cookie-information redirects to a Contentsquare marketing page; 365 days / 30 minutes for _hjSessionUser_* / _hjSession_* appear only in third-party copies.",
+			"notes": "Cookie list per Hotjar's article (read in a browser; it answers automated fetches with 403). Hotjar belongs to Contentsquare; hotjar.com/legal/policies/privacy/ redirects to trust.contentsquare.com (2026-12-09). Street address not verified.",
 			"detect": {
 				"hosts": [
 					"static.hotjar.com",
@@ -1797,7 +1934,7 @@
 					"_hjSettings"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"chatbot": {
 			"name": "Mignuti Chatbot",
@@ -3266,12 +3403,83 @@
 				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über ADCELL zu.",
 				"en": "Affiliate tracking: attributes sales to the referring partner via ADCELL."
 			},
-			"privacy": "https://www.adcell.com/datenschutz",
-			"cookieDoc": "",
+			"privacy": "https://www.adcell.de/agb#sector_6",
+			"cookieDoc": "https://www.adcell.de/agb",
 			"country": "",
 			"dpf": false,
-			"cookies": [],
-			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"cookies": [
+				{
+					"name": "ADCELLpid*",
+					"type": "cookie",
+					"duration": {
+						"de": "abhängig vom Partnerprogramm",
+						"en": "depends on the partner program"
+					},
+					"purpose": {
+						"de": "Nach dem Klick auf ein ADCELL-Werbemittel: Enthält Publisher, Werbemittel, SubID, Referrer und Zeitstempel.",
+						"en": "After a click on an ADCELL ad: contains publisher, ad, sub ID, referrer and time."
+					},
+					"source": "https://www.adcell.de/agb",
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "ADCELLspid*",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung",
+						"en": "session"
+					},
+					"purpose": {
+						"de": "Nach dem Klick auf ein ADCELL-Werbemittel: Enthält Publisher, Werbemittel, SubID, Referrer und Zeitstempel.",
+						"en": "After a click on an ADCELL ad: contains publisher, ad, sub ID, referrer and time."
+					},
+					"source": "https://www.adcell.de/agb",
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "ADCELLvpid*",
+					"type": "cookie",
+					"duration": {
+						"de": "abhängig vom Partnerprogramm",
+						"en": "depends on the partner program"
+					},
+					"purpose": {
+						"de": "Nach dem Anzeigen eines ADCELL-Werbemittels: Enthält Publisher, Werbemittel, SubID, Referrer und Zeitstempel.",
+						"en": "After an ADCELL ad was shown: contains publisher, ad, sub ID, referrer and time."
+					},
+					"source": "https://www.adcell.de/agb",
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "ADCELLjh*",
+					"type": "cookie",
+					"duration": {
+						"de": "laut Anbieter",
+						"en": "per provider"
+					},
+					"purpose": {
+						"de": "Nach wiederholtem Anzeigen oder Anklicken eines Werbemittels: Weg des Nutzers über verschiedene Publisher.",
+						"en": "After an ad was shown or clicked repeatedly: the visitor's path across publishers."
+					},
+					"source": "https://www.adcell.de/agb",
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "ADCELLnoTrack",
+					"type": "cookie",
+					"duration": {
+						"de": "laut Anbieter",
+						"en": "per provider"
+					},
+					"purpose": {
+						"de": "Merkt sich, dass der Nutzer nicht getrackt werden möchte.",
+						"en": "Remembers that the visitor does not want to be tracked."
+					},
+					"source": "https://www.adcell.de/agb",
+					"checked": "2026-12-09"
+				}
+			],
+			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
 			"detect": {
 				"hosts": [
 					"t.adcell.com",
@@ -3281,7 +3489,7 @@
 					"Adcell\\.(Tracking|user)"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"taboola": {
 			"name": "Taboola",
@@ -3514,19 +3722,19 @@
 			"checked": "2026-12-01"
 		},
 		"econda": {
-			"name": "econda Analytics",
-			"provider": "econda GmbH, Germany",
+			"name": "econda Analytics (DYMATRIX)",
+			"provider": "DYMATRIX GmbH, Lautenschlagerstraße 2, 70173 Stuttgart, Germany",
 			"category": "statistics",
 			"purpose": {
 				"de": "Webanalyse mit econda: wertet die Nutzung der Website statistisch aus.",
 				"en": "Web analytics with econda: measures how the website is used."
 			},
-			"privacy": "https://www.econda.de/datenschutz/",
+			"privacy": "https://www.dymatrix.de/de/datenschutz",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
 			"cookies": [],
-			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy. econda Analytics is now called DYMATRIX Web Analytics (dymatrix.de, 2026-12-09).",
 			"detect": {
 				"hosts": [
 					"l.ecn-ldr.de",
@@ -3538,7 +3746,7 @@
 					"emos[23]?.js"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"mouseflow": {
 			"name": "Mouseflow",
@@ -3548,8 +3756,8 @@
 				"de": "Sitzungsaufzeichnung und Heatmaps mit Mouseflow.",
 				"en": "Session recording and heatmaps with Mouseflow."
 			},
-			"privacy": "https://mouseflow.com/legal/company/privacy-policy/",
-			"cookieDoc": "https://mouseflow.com/legal/company/cookies/",
+			"privacy": "https://mouseflow.com/legal/privacy-policy/",
+			"cookieDoc": "https://help.mouseflow.com/en/articles/4282966-what-is-your-cookie-policy",
 			"country": "",
 			"dpf": false,
 			"cookies": [
@@ -3591,7 +3799,7 @@
 					"_mfq"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"smartlook": {
 			"name": "Smartlook",
@@ -3768,7 +3976,7 @@
 				"en": "Web analytics with Piwik PRO: measures how the website is used."
 			},
 			"privacy": "https://piwikpro.de/datenschutz/",
-			"cookieDoc": "https://help.piwik.pro/support/questions/what-data-does-piwik-pro-collect/",
+			"cookieDoc": "https://help.piwik.pro/support/privacy/cookies-created-for-visitors-by-piwik-pro/",
 			"country": "",
 			"dpf": false,
 			"cookies": [
@@ -3881,7 +4089,7 @@
 					"ppms\\."
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"adobe_analytics": {
 			"name": "Adobe Analytics",
@@ -4423,15 +4631,15 @@
 			"checked": "2026-12-01"
 		},
 		"vwo": {
-			"name": "VWO",
+			"name": "VWO (Wingify)",
 			"provider": "Wingify Software Pvt. Ltd., India",
 			"category": "statistics",
 			"purpose": {
 				"de": "A/B-Tests und Personalisierung mit VWO.",
 				"en": "A/B testing and personalisation with VWO."
 			},
-			"privacy": "https://vwo.com/privacy-policy/",
-			"cookieDoc": "https://help.vwo.com/hc/en-us/articles/360007986813",
+			"privacy": "https://wingify.com/privacy-policy/",
+			"cookieDoc": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
 			"country": "India",
 			"dpf": false,
 			"cookies": [
@@ -4446,8 +4654,8 @@
 						"de": "Ermittelt eindeutige Besuche der Website.",
 						"en": "Calculates unique traffic on the website."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_uuid",
@@ -4460,8 +4668,8 @@
 						"de": "Eindeutige Besucher-ID für die Berichtssegmentierung.",
 						"en": "Unique visitor ID for report segmentation."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_sn",
@@ -4474,8 +4682,8 @@
 						"de": "Sitzungsdaten.",
 						"en": "Session-level information."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_ds",
@@ -4488,8 +4696,8 @@
 						"de": "Dauerhafte Besucherdaten für Behavior Analytics.",
 						"en": "Persistent visitor-level data for Behavior Analytics."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vis_opt_s",
@@ -4502,8 +4710,8 @@
 						"de": "Zählt die Browsersitzungen eines Besuchers.",
 						"en": "Counts the visitor’s browser sessions."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vis_opt_test_cookie",
@@ -4516,8 +4724,8 @@
 						"de": "Prüft, ob Cookies aktiviert sind.",
 						"en": "Detects whether cookies are enabled."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vis_opt_exp_*",
@@ -4530,8 +4738,8 @@
 						"de": "Kampagnen-Zuordnung: gezeigte Variante, Ausschluss, erreichte Ziele (Name enthält Kampagnen-/Ziel-ID).",
 						"en": "Campaign data: assigned variation, exclusion, triggered goals (name contains campaign/goal ID)."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vis_opt_out",
@@ -4544,8 +4752,8 @@
 						"de": "Schließt den Besucher von allen Kampagnen aus.",
 						"en": "Excludes the visitor from all campaigns."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_consent",
@@ -4558,8 +4766,8 @@
 						"de": "Speichert den Einwilligungsstatus für VWO.",
 						"en": "Stores the consent status for VWO."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_referrer",
@@ -4572,8 +4780,8 @@
 						"de": "Ursprüngliche Besuchsquelle bei Split-URL-Tests.",
 						"en": "Original traffic source for split URL campaigns."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo",
@@ -4586,8 +4794,8 @@
 						"de": "Sammel-Cookie (nur Safari), verwaltet die Abläufe der enthaltenen Cookies.",
 						"en": "Cookie jar (Safari only) managing the expiry of the cookies it contains."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "_vwo_global_opt_out",
@@ -4600,8 +4808,8 @@
 						"de": "Widerspruch gegen VWO auf allen Websites in diesem Browser.",
 						"en": "Opt-out from VWO on all websites in this browser."
 					},
-					"source": "https://help.vwo.com/hc/en-us/articles/360033990873",
-					"checked": "2026-12-01"
+					"source": "https://help.wingify.com/hc/en-us/articles/58793798517785-Cookies-Stored-by-Wingify",
+					"checked": "2026-12-09"
 				}
 			],
 			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
@@ -4614,7 +4822,7 @@
 					"_vwo_code"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"optimizely": {
 			"name": "Optimizely",
@@ -4830,7 +5038,7 @@
 				"de": "A/B-Tests und Personalisierung mit AB Tasty.",
 				"en": "A/B testing and personalisation with AB Tasty."
 			},
-			"privacy": "https://www.abtasty.com/privacy-policy/",
+			"privacy": "https://wingify.com/privacy-policy/",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
@@ -4906,7 +5114,7 @@
 					"checked": "2026-12-01"
 				}
 			],
-			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
+			"notes": "Cookie list per the provider’s documentation (source and check date per entry). AB Tasty and VWO (Wingify) have merged; abtasty.com/privacy-policy redirects to wingify.com (2026-12-09).",
 			"detect": {
 				"hosts": [
 					"try.abtasty.com",
@@ -4916,7 +5124,7 @@
 					"ABTasty\\."
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"logrocket": {
 			"name": "LogRocket",
@@ -5053,14 +5261,14 @@
 			"checked": "2026-12-01"
 		},
 		"dealfront": {
-			"name": "Dealfront (Leadfeeder)",
-			"provider": "Dealfront Group GmbH, Germany",
+			"name": "Leadfeeder (Dealfront)",
+			"provider": "Dealfront Group GmbH, Durlacher Allee 73, 76131 Karlsruhe, Germany",
 			"category": "marketing",
 			"purpose": {
 				"de": "Erkennung besuchender Unternehmen anhand der IP-Adresse (B2B-Leadgenerierung).",
 				"en": "Identifies visiting companies by IP address (B2B lead generation)."
 			},
-			"privacy": "https://www.dealfront.com/privacy-policy/",
+			"privacy": "https://www.leadfeeder.com/privacy/privacy-notice/",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
@@ -5076,7 +5284,7 @@
 					"ldfdr\\."
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"mailchimp": {
 			"name": "Mailchimp",
@@ -5158,13 +5366,13 @@
 		},
 		"rapidmail": {
 			"name": "rapidmail",
-			"provider": "rapidmail GmbH, Germany",
+			"provider": "Positive Group Deutschland GmbH, Ingeborg-Krummer-Schroth-Straße 18a, 79106 Freiburg im Breisgau, Germany",
 			"category": "marketing",
 			"purpose": {
 				"de": "Anmeldeformulare und Newsletter-Versand mit rapidmail.",
 				"en": "Sign-up forms and newsletter delivery with rapidmail."
 			},
-			"privacy": "https://www.rapidmail.de/datenschutz",
+			"privacy": "https://www.rapidmail.com/de/datenschutz",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
@@ -5177,7 +5385,7 @@
 				],
 				"patterns": []
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"klaviyo": {
 			"name": "Klaviyo",
@@ -5709,7 +5917,7 @@
 				"en": "Live chat / support widget by tawk.to."
 			},
 			"privacy": "https://www.tawk.to/privacy-policy/",
-			"cookieDoc": "",
+			"cookieDoc": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
 			"country": "USA",
 			"dpf": true,
 			"cookies": [
@@ -5724,8 +5932,8 @@
 						"de": "Zufällige Besucher-ID, damit das Widget wiederkehrende Besucher erkennt (Name enthält die Property-ID).",
 						"en": "Random visitor ID so the widget recognises returning visitors (name contains the property ID)."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "twk_idm_key",
@@ -5738,8 +5946,8 @@
 						"de": "Stellt sicher, dass ein neuer Besucher beim Verbinden nur einmal registriert wird.",
 						"en": "Ensures a new visitor is registered only once while the widget connects."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "TawkConnectionTime",
@@ -5752,8 +5960,8 @@
 						"de": "Verhindert gleichzeitige Verbindungen aus mehreren Tabs.",
 						"en": "Stops several open tabs from connecting at the same time."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "twk_token_*",
@@ -5766,8 +5974,8 @@
 						"de": "Hält die Chat-Sitzung beim Seitenwechsel angemeldet.",
 						"en": "Keeps the chat session signed in across pages."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "twk_*",
@@ -5780,8 +5988,8 @@
 						"de": "Merkt sich den Chat-Server und ob das Einwilligungsformular akzeptiert wurde.",
 						"en": "Remembers the chat server and whether the consent form was accepted."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "previousNav",
@@ -5794,8 +6002,8 @@
 						"de": "Verhindert doppelt gezählte Seitenaufrufe.",
 						"en": "Prevents counting the same page view twice."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				},
 				{
 					"name": "tawk_sv",
@@ -5808,8 +6016,22 @@
 						"de": "Version der Widget-Einstellungen.",
 						"en": "Version of the widget settings."
 					},
-					"source": "https://docs.tawk.help/article/what-are-tawkto-cookies-and-what-do-they-do",
-					"checked": "2026-12-01"
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "tawk_has_register_visitor",
+					"type": "sessionStorage",
+					"duration": {
+						"de": "bis zum Schließen des Tabs",
+						"en": "until the tab is closed"
+					},
+					"purpose": {
+						"de": "Merkt sich, dass die Website die Besucherdaten schon über die JavaScript-Schnittstelle übergeben hat.",
+						"en": "Records that the website already passed the visitor details through the JavaScript API."
+					},
+					"source": "https://help.tawk.to/article/what-are-tawkto-cookies-and-what-do-they-do",
+					"checked": "2026-12-09"
 				}
 			],
 			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
@@ -5822,17 +6044,17 @@
 					"Tawk_API"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"userlike": {
-			"name": "Userlike",
-			"provider": "Userlike UG (haftungsbeschränkt), Germany",
+			"name": "Lime Connect (Userlike)",
+			"provider": "Lime Connect (Userlike) GmbH, Kölnturm, Im Mediapark 8, 50670 Köln, Germany",
 			"category": "preferences",
 			"purpose": {
 				"de": "Live-Chat bzw. Support-Widget von Userlike.",
 				"en": "Live chat / support widget by Userlike."
 			},
-			"privacy": "https://www.userlike.com/de/terms#privacy-policy",
+			"privacy": "https://connect.lime-technologies.com/de/legal/privacy-policy/",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
@@ -5848,7 +6070,7 @@
 					"userlike"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"livechat": {
 			"name": "LiveChat",
@@ -6095,14 +6317,14 @@
 		},
 		"trustedshops": {
 			"name": "Trusted Shops",
-			"provider": "Trusted Shops AG, Subbelrather Straße 15c, 50823 Köln, Germany",
+			"provider": "Trusted Shops SE, Subbelrather Straße 15c, 50823 Köln, Germany",
 			"category": "preferences",
 			"wpCategory": "external_media",
 			"purpose": {
 				"de": "Gütesiegel, Käuferschutz und Bewertungs-Widget von Trusted Shops.",
 				"en": "Trustmark, buyer protection and review widget by Trusted Shops."
 			},
-			"privacy": "https://www.trustedshops.de/impressum/#datenschutz",
+			"privacy": "https://www.trustedshops.de/impressum-datenschutz/",
 			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
@@ -6136,7 +6358,7 @@
 					"checked": "2026-12-01"
 				},
 				{
-					"name": "TRSTD_CC / TRSTD_CV",
+					"name": "TRSTD_CC",
 					"type": "cookie",
 					"duration": {
 						"de": "Sitzung, nach Login erneuert",
@@ -6147,7 +6369,21 @@
 						"en": "Extra security layer (only with #trstd login)."
 					},
 					"source": "https://help.etrusted.com/hc/en-gb/articles/28996215262226-Data-protection-guideline-Information-about-cookies",
-					"checked": "2026-12-01"
+					"checked": "2026-12-09"
+				},
+				{
+					"name": "TRSTD_CV",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung, nach Login erneuert",
+						"en": "session, renewed after login"
+					},
+					"purpose": {
+						"de": "Zusätzliche Sicherheitsschicht (nur mit #trstd-Login).",
+						"en": "Extra security layer (only with #trstd login)."
+					},
+					"source": "https://help.etrusted.com/hc/en-gb/articles/28996215262226-Data-protection-guideline-Information-about-cookies",
+					"checked": "2026-12-09"
 				}
 			],
 			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
@@ -6161,7 +6397,7 @@
 					"etrusted-widget"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"provenexpert": {
 			"name": "ProvenExpert",
@@ -6350,8 +6586,8 @@
 				"de": "Bindet die Terminbuchung von Calendly ein. Beim Laden werden Daten (u. a. IP-Adresse) an Calendly übertragen.",
 				"en": "Embeds die Terminbuchung from Calendly. Loading it transfers data (e.g. the IP address) to Calendly."
 			},
-			"privacy": "https://calendly.com/privacy",
-			"cookieDoc": "https://calendly.com/legal/cookie-notice",
+			"privacy": "https://calendly.com/legal/privacy-notice",
+			"cookieDoc": "",
 			"country": "USA",
 			"dpf": true,
 			"cookies": [],
@@ -6371,7 +6607,7 @@
 					"calendly.com"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"calcom": {
 			"name": "Cal.com",
@@ -6870,7 +7106,7 @@
 				"de": "Bindet Livestreams und Videos von Twitch ein. Beim Laden werden Daten (u. a. IP-Adresse) an Twitch übertragen.",
 				"en": "Embeds Livestreams und Videos from Twitch. Loading it transfers data (e.g. the IP address) to Twitch."
 			},
-			"privacy": "https://www.twitch.tv/p/legal/privacy-notice/",
+			"privacy": "https://legal.twitch.com/legal/privacy-notice/",
 			"cookieDoc": "",
 			"country": "USA",
 			"dpf": false,
@@ -6980,7 +7216,7 @@
 					"embed.twitch.tv"
 				]
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"wistia": {
 			"name": "Wistia",
@@ -7441,7 +7677,7 @@
 				"en": "Technically necessary cookies of the Shopware shop system (session, cart, security, cookie choice)."
 			},
 			"privacy": "",
-			"cookieDoc": "https://docs.shopware.com/en/shopware-6-en/settings/cookies",
+			"cookieDoc": "",
 			"country": "",
 			"dpf": false,
 			"cookies": [],
@@ -7450,7 +7686,7 @@
 				"hosts": [],
 				"patterns": []
 			},
-			"checked": "2026-12-01"
+			"checked": "2026-12-09"
 		},
 		"jtl_shop": {
 			"name": "JTL-Shop (Shop-System)",
@@ -8397,14 +8633,14 @@
 		},
 		"loom": {
 			"name": "Loom",
-			"provider": "Loom, Inc., USA",
+			"provider": "Loom, Inc. (Atlassian), USA",
 			"category": "marketing",
 			"wpCategory": "external_media",
 			"purpose": {
 				"de": "Bindet Videos von Loom ein. Beim Laden werden Daten (u. a. IP-Adresse) an Loom übertragen.",
 				"en": "Embeds Videos from Loom. Loading it transfers data (e.g. the IP address) to Loom."
 			},
-			"privacy": "https://www.loom.com/privacy-policy",
+			"privacy": "https://www.atlassian.com/legal/privacy-policy",
 			"cookieDoc": "",
 			"country": "USA",
 			"dpf": true,
@@ -8421,18 +8657,18 @@
 					"loom.com/embed"
 				]
 			},
-			"checked": "2026-12-06"
+			"checked": "2026-12-09"
 		},
 		"jwplayer": {
 			"name": "JW Player",
-			"provider": "Longtail Ad Solutions, Inc., USA",
+			"provider": "JWP, Inc. (JWX), USA",
 			"category": "marketing",
 			"wpCategory": "external_media",
 			"purpose": {
 				"de": "Bindet Videos von JW Player ein. Beim Laden werden Daten (u. a. IP-Adresse) an JW Player übertragen.",
 				"en": "Embeds Videos from JW Player. Loading it transfers data (e.g. the IP address) to JW Player."
 			},
-			"privacy": "https://jwplayer.com/legal/privacy/",
+			"privacy": "https://jwx.com/legal/privacy/",
 			"cookieDoc": "",
 			"country": "USA",
 			"dpf": true,
@@ -8453,7 +8689,7 @@
 					"cdn.jwplayer.com/players"
 				]
 			},
-			"checked": "2026-12-06"
+			"checked": "2026-12-09"
 		},
 		"brightcove": {
 			"name": "Brightcove",
@@ -8742,14 +8978,14 @@
 		},
 		"matterport": {
 			"name": "Matterport (3D-Rundgänge)",
-			"provider": "Matterport, Inc., USA",
+			"provider": "Matterport, Inc. (CoStar Group), USA",
 			"category": "preferences",
 			"wpCategory": "external_media",
 			"purpose": {
 				"de": "Bindet 3D-Rundgänge von Matterport ein. Beim Laden werden Daten (u. a. IP-Adresse) an Matterport übertragen.",
 				"en": "Embeds 3D-Rundgänge from Matterport. Loading it transfers data (e.g. the IP address) to Matterport."
 			},
-			"privacy": "https://matterport.com/privacy-policy",
+			"privacy": "https://www.costar.com/about/privacy-notice",
 			"cookieDoc": "",
 			"country": "USA",
 			"dpf": false,
@@ -8766,7 +9002,7 @@
 					"my.matterport.com"
 				]
 			},
-			"checked": "2026-12-06"
+			"checked": "2026-12-09"
 		},
 		"sketchfab": {
 			"name": "Sketchfab (3D-Modelle)",

@@ -1,3 +1,7 @@
+# 1.2.3
+
+- Service catalog: renamed providers (Leadfeeder/Dealfront, Lime Connect/Userlike, DYMATRIX/econda, VWO/Wingify, rapidmail and others) and their privacy links updated; newly measured YouTube and Vimeo entries, cookie list for ADCELL.
+
 # 1.2.2
 
 - Consent log: the retention period now applies to each sales channel separately. Before, a channel with a short period
