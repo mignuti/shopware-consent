@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Mignuti\Consent\Log;
 
 use Doctrine\DBAL\Connection;
+use Mignuti\Consent\Support\NamedLock;
 
 /**
  * Names of cookies and storage items that browsers found in the shop but that no service in the dialog declares
@@ -28,6 +29,10 @@ final class UnclassifiedRepository
      * Upper limit of rows, so a flood of invented names cannot fill the table.
      */
     public const MAX_ROWS = 500;
+    /**
+     * New names per hour (all clients together), so a flood from many addresses cannot fill the table within hours.
+     */
+    public const NEW_PER_HOUR = 50;
     public const TYPES = ['c' => 'cookie', 'l' => 'localStorage', 's' => 'sessionStorage'];
     public const TARGETS = ['necessary', 'preferences', 'statistics', 'marketing'];
 
@@ -37,32 +42,45 @@ final class UnclassifiedRepository
 
     /**
      * Records reported names: known rows get last_seen/hits updated, new ones are inserted while the table has fewer
-     * than MAX_ROWS rows. Returns the number of inserted rows.
+     * than MAX_ROWS rows and at most NEW_PER_HOUR new ones within an hour – both counted under a lock, so parallel
+     * reports cannot overshoot. Returns the number of inserted rows.
      *
      * @param list<array{0: string, 1: string}> $names [name, type c|l|s]
      */
     public function report(array $names): int
     {
         $now = \time();
-        $inserted = 0;
-        $count = $this->count();
+        $new = [];
         foreach ($names as [$name, $type]) {
             $updated = (int) $this->db->executeStatement(
                 'UPDATE `' . self::TABLE . '` SET last_seen = :t, hits = hits + 1 WHERE name = :n AND type = :y',
                 ['t' => $now, 'n' => $name, 'y' => $type]
             );
-            if ($updated > 0 || $count >= self::MAX_ROWS) {
-                continue;
+            if ($updated === 0) {
+                $new[] = [$name, $type];
             }
-            $inserted += (int) $this->db->executeStatement(
-                'INSERT IGNORE INTO `' . self::TABLE . '` (name, type, first_seen, last_seen, hits, status, target)
-                 VALUES (:n, :y, :t, :t, 1, 0, \'\')',
-                ['n' => $name, 'y' => $type, 't' => $now]
-            );
-            ++$count;
+        }
+        if ($new === []) {
+            return 0;
         }
 
-        return $inserted;
+        return NamedLock::run($this->db, 'unclassified', function () use ($new, $now): int {
+            $hour = (int) $this->db->fetchOne('SELECT COUNT(*) FROM `' . self::TABLE . '` WHERE first_seen >= :t', ['t' => $now - 3600]);
+            $room = \min(self::MAX_ROWS - $this->count(), self::NEW_PER_HOUR - $hour);
+            $inserted = 0;
+            foreach ($new as [$name, $type]) {
+                if ($inserted >= $room) {
+                    break;
+                }
+                $inserted += (int) $this->db->executeStatement(
+                    'INSERT IGNORE INTO `' . self::TABLE . '` (name, type, first_seen, last_seen, hits, status, target)
+                     VALUES (:n, :y, :t, :t, 1, 0, \'\')',
+                    ['n' => $name, 'y' => $type, 't' => $now]
+                );
+            }
+
+            return $inserted;
+        });
     }
 
     /**

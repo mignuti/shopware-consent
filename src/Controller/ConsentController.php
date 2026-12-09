@@ -18,6 +18,7 @@ use Mignuti\Consent\Support\Settings;
 use Mignuti\Consent\Support\StateStore;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\PlatformRequest;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,18 +26,25 @@ use Symfony\Component\Routing\Annotation\Route; // 6.5 (Symfony 6.x) has no Attr
 
 /**
  * Three small storefront routes:
- *  - POST /mignuti-consent/log      one consent decision (JSON as text/plain, sent with navigator.sendBeacon),
+ *  - POST /mignuti-consent/log      one consent decision (JSON as text/plain, sent with fetch keepalive),
  *  - POST /mignuti-consent/unclassified names of cookies/storage keys no service declares (at most 40 per request,
  *    10 requests per hour and client; names only, see UnclassifiedRepository),
  *  - GET  /mignuti-consent/services content of the dialog tabs "Details" / "About cookies" (cacheable JSON).
- * The log accepts only small same-origin bodies, validates every field and is rate limited (60 per hour and client;
- * the counter key is an HMAC of IP + hour, kept only in the object cache – the IP is never stored). No CSRF token and
- * no session: the page with the banner may come from Shopware's HTTP cache.
+ * The log accepts only small same-origin bodies, validates every field and is rate limited (120 per hour and client;
+ * client = IPv4 address or IPv6 /64 network; the counter key is an HMAC of client + hour in the state table – the IP is
+ * never stored). Rejected decisions (429) are counted per day and shown in the admin module. No CSRF token and no
+ * session: the page with the banner may come from Shopware's HTTP cache.
+ *
+ * Consent cookie from the server (1.2.1, Safari): Safari caps cookies written by JavaScript to 7 days. The decision
+ * carries the exact cookie value of the script ("ck") and its lifetime in days ("ld"); if it equals the logged decision
+ * and the current banner version, the accepted answer sets the same cookie again as an HTTP cookie (see cookie()).
  */
 final class ConsentController
 {
     private const MAX_BODY = 2048;
-    private const LIMIT_PER_HOUR = 60;
+    private const LIMIT_PER_HOUR = 120;
+    private const COOKIE = 'mignuti_consent';
+    private const COOKIE_PATTERN = '/^([A-Za-z0-9_-]{1,20})\|([a-f0-9]{32})\|([01]{3})\|([0-9a-z]{1,12})$/D';
     private const UNCLASSIFIED_PER_HOUR = 10;
     private const MAX_NAMES = 40;
 
@@ -68,10 +76,16 @@ final class ConsentController
         }
         $channel = (string) $request->attributes->get(PlatformRequest::ATTRIBUTE_SALES_CHANNEL_ID, '');
         $s = $this->settings->forSalesChannel($channel !== '' ? $channel : null);
-        if (!$s['active'] || !$s['log']) {
+        if (!$s['active']) {
             return $this->status(204);
         }
+        $cookie = self::cookie($data, $row, $s, $request);
+        if (!$s['log']) {
+            return $this->withCookie($this->status(204), $cookie);
+        }
         if (!$this->allow($request, 'mig_cs_rl_', self::LIMIT_PER_HOUR)) {
+            $this->store->hit(self::droppedKey(\time()), 8 * 86400);
+
             return $this->status(429);
         }
         $row = ['sales_channel' => \preg_match('/^[a-f0-9]{32}$/', $channel) === 1 ? $channel : ''] + $row;
@@ -86,7 +100,7 @@ final class ConsentController
             return $this->status(503);
         }
 
-        return $this->status(204);
+        return $this->withCookie($this->status(204), $cookie);
     }
 
     #[Route(path: '/mignuti-consent/unclassified', name: 'frontend.mignuti-consent.unclassified', defaults: ['_routeScope' => ['storefront'], 'XmlHttpRequest' => true, 'csrf_protected' => false, '_httpCache' => false], methods: ['POST'])]
@@ -195,6 +209,68 @@ final class ConsentController
     }
 
     /**
+     * Decisions not logged because of the rate limit, in the last $days days including today (admin module).
+     */
+    public static function dropped(StateStore $store, int $days = 7): int
+    {
+        $n = 0;
+        for ($i = 0; $i < $days; ++$i) {
+            $n += (int) $store->get(self::droppedKey(\time() - $i * 86400));
+        }
+
+        return $n;
+    }
+
+    /**
+     * Client for the rate limit: IPv4 address as is, IPv6 summarised to the /64 network (one connection usually gets a
+     * whole /64 and can change the rest at will). IPv4-mapped IPv6 addresses count as IPv4.
+     */
+    public static function client(string $ip): string
+    {
+        $bin = \str_contains($ip, ':') ? @\inet_pton($ip) : false;
+        if (!\is_string($bin) || \strlen($bin) !== 16) {
+            return $ip;
+        }
+        if (\str_starts_with($bin, \str_repeat("\0", 10) . "\xff\xff")) {
+            return (string) \inet_ntop(\substr($bin, 12));
+        }
+
+        return \bin2hex(\substr($bin, 0, 8)) . '::/64';
+    }
+
+    /**
+     * The consent cookie as the script wrote it, or null if the request carries no valid value (or came over http). It must equal the
+     * logged decision (version, ID, bits) and the current banner version. Written raw like the script does ("|" is
+     * allowed in a cookie value, RFC 6265); no HttpOnly – the script reads it.
+     *
+     * @param array<mixed> $d
+     * @param array{consent_id: string, config_version: string, preferences: int, statistics: int, marketing: int, action: string, language: string, page: string} $row
+     * @param array<string, mixed> $s settings
+     */
+    private static function cookie(array $d, array $row, array $s, Request $request): ?Cookie
+    {
+        $value = \is_string($d['ck'] ?? null) ? $d['ck'] : '';
+        if (\preg_match(self::COOKIE_PATTERN, $value, $m) !== 1
+            || $m[1] !== $row['config_version'] || $m[1] !== $s['version'] || $m[2] !== $row['consent_id']
+            || $m[3] !== $row['preferences'] . $row['statistics'] . $row['marketing']) {
+            return null;
+        }
+        // Always "Secure" (Store rule), so only for pages on https – an http page keeps the script's own cookie. Behind a
+        // proxy Shopware does not trust, isSecure() is false although the shop runs on https: the Origin tells.
+        if (!$request->isSecure() && !\str_starts_with(\strtolower((string) $request->headers->get('Origin', '')), 'https://')) {
+            return null;
+        }
+        $days = \max(1, \min(730, \is_numeric($d['ld'] ?? null) ? (int) $d['ld'] : (int) $s['days']));
+
+        return new Cookie(self::COOKIE, $value, \time() + $days * 86400, '/', null, true, false, true, Cookie::SAMESITE_LAX);
+    }
+
+    private static function droppedKey(int $time): string
+    {
+        return 'mig_cs_dropped_' . \gmdate('Ymd', $time);
+    }
+
+    /**
      * Beacons of the own pages only (Sec-Fetch-Site / Origin).
      */
     private static function sameOrigin(Request $request): bool
@@ -209,10 +285,19 @@ final class ConsentController
     private function allow(Request $request, string $prefix, int $limit): bool
     {
         // Counter in the plugin's state table (not the object cache: that is not shared across requests everywhere).
-        $key = $prefix . \substr(\hash_hmac('sha256', (string) $request->getClientIp() . '|' . \gmdate('YmdH'), $this->log->anchor()), 0, 32);
+        $key = $prefix . \substr(\hash_hmac('sha256', self::client((string) $request->getClientIp()) . '|' . \gmdate('YmdH'), $this->log->anchor()), 0, 32);
 
         // 0 = table not reachable: do not block logging.
         return $this->store->hit($key, 3600) <= $limit;
+    }
+
+    private function withCookie(Response $response, ?Cookie $cookie): Response
+    {
+        if ($cookie !== null) {
+            $response->headers->setCookie($cookie);
+        }
+
+        return $response;
     }
 
     private function status(int $code): Response

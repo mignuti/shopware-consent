@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Mignuti\Consent\Log;
 
 use Doctrine\DBAL\Connection;
+use Mignuti\Consent\Support\NamedLock;
 
 /**
  * Consent proof table mignuti_consent_log (Migration/). Append-only from the storefront; rows are only deleted after
@@ -26,6 +27,7 @@ final class LogRepository
     public const TABLE = 'mignuti_consent_log';
     public const ACTIONS = ['accept', 'reject', 'save', 'api'];
 
+    private const MAX_BREAKS = 200;
     private const FIELDS = ['crdate', 'sales_channel', 'consent_id', 'config_version', 'preferences', 'statistics', 'marketing', 'action', 'language', 'page'];
 
     public function __construct(private readonly Connection $db, private readonly string $secret)
@@ -37,19 +39,14 @@ final class LogRepository
      */
     public function add(array $row): void
     {
-        $row['crdate'] = \time();
-        $this->db->beginTransaction();
-        try {
-            // Serialise concurrent writers: lock the newest row while computing the chain.
-            $prev = $this->db->fetchOne('SELECT entry_hash FROM `' . self::TABLE . '` ORDER BY id DESC LIMIT 1 FOR UPDATE');
+        // Two simultaneous decisions must not read the same predecessor (fork of the chain).
+        NamedLock::run($this->db, 'chain', function () use ($row): void {
+            $row['crdate'] = \time();
+            $prev = $this->db->fetchOne('SELECT entry_hash FROM `' . self::TABLE . '` ORDER BY id DESC LIMIT 1');
             $row['prev_hash'] = \is_string($prev) && $prev !== '' ? $prev : $this->anchor();
             $row['entry_hash'] = self::hash($row['prev_hash'], $row);
             $this->db->insert(self::TABLE, $row);
-            $this->db->commit();
-        } catch (\Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        });
     }
 
     /**
@@ -141,13 +138,14 @@ final class LogRepository
     }
 
     /**
-     * Verifies the hash chain over the whole table.
+     * Verifies the hash chain over the whole table. Does not stop at a break: all breaks are counted, the first
+     * MAX_BREAKS IDs are listed (checked = intact rows).
      *
-     * @return array{ok: bool, checked: int, breakId: int, shortened: bool, firstDate: int}
+     * @return array{ok: bool, checked: int, breakId: int, breaks: list<int>, breakCount: int, shortened: bool, firstDate: int}
      */
     public function verifyChain(): array
     {
-        $result = ['ok' => true, 'checked' => 0, 'breakId' => 0, 'shortened' => false, 'firstDate' => 0];
+        $result = ['ok' => true, 'checked' => 0, 'breakId' => 0, 'breaks' => [], 'breakCount' => 0, 'shortened' => false, 'firstDate' => 0];
         $expectedPrev = null;
         $last = 0;
         do {
@@ -165,12 +163,17 @@ final class LogRepository
                 $hashOk = \hash_equals(self::hash((string) $r['prev_hash'], $r), (string) $r['entry_hash']);
                 if (!$prevOk || !$hashOk) {
                     $result['ok'] = false;
-                    $result['breakId'] = $last;
-
-                    return $result;
+                    if ($result['breakCount']++ === 0) {
+                        $result['breakId'] = $last;
+                    }
+                    if (\count($result['breaks']) < self::MAX_BREAKS) {
+                        $result['breaks'][] = $last;
+                    }
+                } else {
+                    ++$result['checked'];
                 }
+                // Continue with the stored hash, so one changed row is reported once.
                 $expectedPrev = (string) $r['entry_hash'];
-                ++$result['checked'];
             }
         } while (\count($rows) === 1000);
 

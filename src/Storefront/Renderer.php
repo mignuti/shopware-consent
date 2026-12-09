@@ -19,8 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Frontend output, handed to the storefront template as the Twig variable "mignutiConsent" (StorefrontSubscriber):
- *  - head:    Google Consent Mode v2 default (inline, before any other script), a few critical CSS rules (Shopware's own
- *             banner hidden, embed placeholders),
+ *  - head:    inline snippet before any other script (Google Consent Mode v2 default, <html> classes of the decision), a
+ *             few critical CSS rules (Shopware's own banner hidden, embed placeholders),
  *  - body:    banner, settings dialog, floating button and the JSON configuration for the shared script
  *             (mignuti-consent.min.js, same file as in typo3/mignuti_consent) and shopware-bridge.js,
  *  - scripts: preload hint for the banner stylesheet and one deferred script at the end of <body> (shared script + bridge,
@@ -30,14 +30,29 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class Renderer
 {
     /**
-     * Same snippet as typo3/mignuti_consent Renderer::CONSENT_MODE_JS (cookie format: version|id|bits|time).
+     * Inline head snippet, always output; same text as typo3/mignuti_consent Renderer::CONSENT_MODE_JS (its SHA-256 is
+     * in the README for a CSP). Variable parts come from data attributes: data-v (version), data-c (enabled
+     * categories), data-g (Google Consent Mode on), data-o (Cookiebot class prefix "cookieconsent-" too).
+     *  1. Google Consent Mode v2 default (+ update for returning visitors), only with data-g,
+     *  2. <html> classes mig-cd (decided) / mig-cp, mig-cs, mig-cm (category allowed) and a constructed style sheet that
+     *     hides opt-out / opt-in elements before <body> is parsed (no layout shift).
+     * data-css (stylesheet preload) is not used here: the preload sits at the end of <body> (see render()).
+     * Cookie format: version|id|bits|time; a malformed cookie counts as undecided.
      */
-    public const CONSENT_MODE_JS = '(function(w,d){var s=d.currentScript,v=s.getAttribute(\'data-v\'),e=s.getAttribute(\'data-c\')||\'\','
-        . 'm=d.cookie.match(/(?:^|; )mignuti_consent=([^;]*)/),c=m?decodeURIComponent(m[1]).split(\'|\'):[],D=\'denied\',G=\'granted\';'
-        . 'function g(){(w.dataLayer=w.dataLayer||[]).push(arguments)}w.gtag=w.gtag||g;'
-        . 'function f(i){return c[2].charAt(i)===\'1\'&&e.charAt(i)===\'1\'?G:D}'
-        . 'g(\'consent\',\'default\',{ad_storage:D,ad_user_data:D,ad_personalization:D,analytics_storage:D,functionality_storage:D,personalization_storage:D,security_storage:G,wait_for_update:500});'
-        . 'if(c[0]===v&&c[2])g(\'consent\',\'update\',{ad_storage:f(2),ad_user_data:f(2),ad_personalization:f(2),analytics_storage:f(1),functionality_storage:f(0),personalization_storage:f(0)})'
+    public const CONSENT_MODE_JS = '(function(w,d){var s=d.currentScript,a=function(n){return s.getAttribute(\'data-\'+n)||\'\'},v=a(\'v\'),e=a(\'c\'),h=d.documentElement,'
+        . 'm=d.cookie.match(/(?:^|; )mignuti_consent=([^;]*)/),c=[],D=\'denied\',G=\'granted\',k=[\'preferences\',\'statistics\',\'marketing\'],P=[\'mig-consent-\'],r=\'\',o,i,j,p,l,x;'
+        . 'try{c=m?decodeURIComponent(m[1]).split(\'|\'):[]}catch(z){}'
+        . 'o=c[0]===v&&/^[a-f0-9]{32}$/.test(c[1]||\'\')&&/^[01]{3}$/.test(c[2]||\'\');'
+        . 'function f(i){return o&&c[2].charAt(i)===\'1\'&&e.charAt(i)===\'1\'}function y(i){return f(i)?G:D}'
+        . 'if(a(\'g\')){x=function(){(w.dataLayer=w.dataLayer||[]).push(arguments)};w.gtag=w.gtag||x;'
+        . 'x(\'consent\',\'default\',{ad_storage:D,ad_user_data:D,ad_personalization:D,analytics_storage:D,functionality_storage:D,personalization_storage:D,security_storage:G,wait_for_update:500});'
+        . 'if(o)x(\'consent\',\'update\',{ad_storage:y(2),ad_user_data:y(2),ad_personalization:y(2),analytics_storage:y(1),functionality_storage:y(0),personalization_storage:y(0)})}'
+        . 'if(o)h.className+=\' mig-cd\';if(a(\'o\'))P.push(\'cookieconsent-\');'
+        . 'for(j=0;j<P.length;j++){p=\'.\'+P[j];r+=p+\'optout-necessary{display:none!important}\';'
+        . 'for(i=0;i<3;i++){l=\'.mig-c\'+k[i].charAt(0);r+=l+\' \'+p+\'optout-\'+k[i]+\'{display:none!important}html:not(\'+l+\') \'+p+\'optin-\'+k[i]+\'{display:none!important}\'}}'
+        . 'for(i=0;i<3;i++)if(f(i))h.className+=\' mig-c\'+k[i].charAt(0);'
+        . 'try{l=new CSSStyleSheet();l.replaceSync(r);d.adoptedStyleSheets=d.adoptedStyleSheets.concat(l)}catch(z){}'
+        . 'if(!o&&a(\'css\')){l=d.createElement(\'link\');l.rel=\'preload\';l.as=\'style\';l.href=a(\'css\');d.head.appendChild(l)}'
         . '})(window,document);';
 
     public const JSON_FLAGS = \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT | \JSON_UNESCAPED_SLASHES
@@ -51,6 +66,9 @@ final class Renderer
         . '.mig-cs-embed{position:relative;display:block;width:100%;max-width:100%}'
         . '.mig-cs-embed>.mig-consent-optin-marketing,.mig-cs-embed>.mig-consent-optin-statistics,'
         . '.mig-cs-embed>.mig-consent-optin-preferences{display:none}'
+        // returning visitors with consent (classes of the head snippet): content in place at once, no layout shift
+        . '.mig-cm .mig-cs-embed>.mig-consent-optin-marketing,.mig-cs .mig-cs-embed>.mig-consent-optin-statistics,'
+        . '.mig-cp .mig-cs-embed>.mig-consent-optin-preferences{display:block}'
         . '.mig-cs-embed__ph{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;'
         . 'gap:.75rem;min-height:12rem;aspect-ratio:16/9;padding:1.25rem;text-align:center;background:#f2f4f3;color:#1a1a1a;'
         . 'border:1px solid #d5dad8;border-radius:6px;font-size:.95rem;line-height:1.45}'
@@ -101,15 +119,13 @@ final class Renderer
             'vimeo' => CookieMap::embedCategory('vimeo', $cookies),
             'maps' => 'marketing',
         ];
-        $blocker = $s['embeds'] ? new EmbedBlocker($lang, $embedCats, $t, $links['privacyUrl']) : null;
+        $blocker = $s['embeds'] ? EmbedBlocker::fromCatalog($lang, $embedCats, $t, $links['privacyUrl'], (string) $s['services'], (string) $s['cats']) : null;
 
         // --- head
         $fill = Ci::fill($s['accent']);
-        $head = '';
-        if ($s['consentMode']) {
-            $head .= '<script data-v="' . $this->e($s['version']) . '" data-c="' . $s['cats'] . '">' . self::CONSENT_MODE_JS . '</script>';
-        }
-        $head .= '<style id="mig-consent-critical">' . self::CRITICAL_CSS
+        $head = '<script data-v="' . $this->e($s['version']) . '" data-c="' . $s['cats'] . '"'
+            . ($s['consentMode'] ? ' data-g="1"' : '') . ($s['compat'] ? ' data-o="1"' : '') . '>' . self::CONSENT_MODE_JS . '</script>'
+            . '<style id="mig-consent-critical">' . self::CRITICAL_CSS
             . ':root{--mig-cs-accent:' . $fill . ';--mig-cs-on-accent:' . Ci::on($fill) . '}</style>';
 
         // --- body (without the banner element the shared script shows nothing until the dialog is opened by a link)

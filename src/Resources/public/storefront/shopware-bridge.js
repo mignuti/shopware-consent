@@ -35,7 +35,14 @@
 
 	function getCookie(name) {
 		var m = d.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-		return m ? decodeURIComponent(m[1]) : null;
+		if (!m) {
+			return null;
+		}
+		try {
+			return decodeURIComponent(m[1]);
+		} catch (e) {
+			return m[1]; // malformed (e.g. "%E0"): set, but not readable
+		}
 	}
 
 	function setCookie(name, value, days) {
@@ -133,23 +140,80 @@
 		});
 	}
 
+	// Third-party content that runs in THIS page and cannot be stopped without a reload: Shopware's CMS videos and
+	// placeholders released by this script (scripts/iframes released by the shared script are checked there).
+	var VIDEOS = { 'youtube-video': 'iframe[src*="youtube"]', 'vimeo-video': 'iframe[src*="vimeo"]' };
+	var videoAllowed = {};
+
+	function noteVideos() {
+		for (var name in VIDEOS) {
+			videoAllowed[name] = getCookie(name) !== null;
+		}
+	}
+
+	// A video is in the page although its cookie (present at the last look) is gone, or a released placeholder is no
+	// longer allowed.
+	function staleContent() {
+		for (var name in VIDEOS) {
+			if (videoAllowed[name] && getCookie(name) === null && d.querySelector(VIDEOS[name])) {
+				return true;
+			}
+		}
+		return Array.prototype.some.call(d.querySelectorAll('.mig-cs-embed iframe[data-mig-cs-cat]'), function (f) {
+			return !allowedCat(f.getAttribute('data-mig-cs-cat'));
+		});
+	}
+
+	function reload() {
+		if (!reloading) {
+			reloading = true;
+			w.setTimeout(function () { w.location.reload(); }, 300);
+		}
+	}
+
+	// Back/forward cache: the shared script re-reads its cookie and may publish a change that was decided on another
+	// page – that is no new decision, single consents stay. (Set on pagehide: the shared script's pageshow listener runs
+	// before the one below, capture makes no difference on window.)
+	var restoring = false;
+	w.addEventListener('pagehide', function (e) {
+		restoring = e.persisted;
+	});
+	w.addEventListener('pageshow', function (e) {
+		if (!e.persisted) {
+			return;
+		}
+		restoring = false;
+		var stale = staleContent();
+		sync();
+		noteVideos();
+		settleAll();
+		if (stale) {
+			reload();
+		}
+	});
+
 	// Every new decision in the Mignuti banner/dialog replaces single consents: a cookie stays only through its
 	// category (a withdrawal must also withdraw a video allowed earlier with Shopware's own button).
 	var reloading = false;
 	d.addEventListener('mignuti:consent:changed', function () {
+		if (restoring) {
+			return;
+		}
+		// Single consents (e.g. a CMS video loaded with Shopware's button) withdrawn now; a video counts only if it is
+		// on this page (see staleContent()).
 		var revoked = single().filter(function (name) {
-			return COOKIES[name] && !allowedCat(COOKIES[name][0]);
+			return COOKIES[name] && !allowedCat(COOKIES[name][0]) && !VIDEOS[name];
 		});
 		if (single().length) {
 			writeSingle([]);
 		}
 		sync();
+		var stale = staleContent();
+		noteVideos();
 		settleAll();
-		// A single consent (e.g. a CMS video loaded with Shopware's button) was withdrawn: reload so the content
-		// leaves the page (an iframe or script already running cannot be unloaded).
-		if (revoked.length && !reloading) {
-			reloading = true;
-			w.setTimeout(function () { w.location.reload(); }, 300);
+		// Reload so withdrawn content leaves the page (an iframe or script already running cannot be unloaded).
+		if (revoked.length || stale) {
+			reload();
 		}
 	});
 
@@ -171,6 +235,7 @@
 		if (changed) {
 			writeSingle(s.slice(0, 50));
 		}
+		noteVideos();
 	}
 
 	function hookEmitter() {
@@ -252,7 +317,8 @@
 			frame.setAttribute('src', frame.getAttribute('data-mignuti-src'));
 			frame.removeAttribute('data-mignuti-src');
 			if (frame.parentNode) {
-				frame.parentNode.style.display = 'block';
+				// "important": the head snippet hides opt-in elements without consent with !important
+				frame.parentNode.style.setProperty('display', 'block', 'important');
 			}
 		}
 		if (ph) {
@@ -284,14 +350,45 @@
 
 	// --- Content added later (AJAX: variant switch, off-canvas, quick view, other extensions) -----------------------
 	// HTML fetched from the shop already went through the server filter → its placeholders only need the current
-	// decision. Raw iframes of YouTube/Vimeo/Google Maps that a script inserts without consent are turned into a
-	// placeholder right away (the browser may have started the request already – the server filter is the real
-	// protection; this keeps the content from staying loaded and visible).
+	// decision. Raw iframes of YouTube/Vimeo/Google Maps – and of hosts from the service catalog (E.h: prefix → E.s
+	// entry, host compared without "www.", label of the longest matching prefix) – that a script inserts without
+	// consent are turned into a placeholder right away (the browser may have started the request already – the server
+	// filter is the real protection; this keeps the content from staying loaded and visible). Unknown hosts: untouched.
 	var E = C.e || null;
 	var HOST = /^(?:https?:)?\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|google\.[a-z.]{2,6}\/maps\/embed|maps\.google\.[a-z.]{2,6}\/)/i;
+	var PFX = (E && E.h) || {};
 
 	function kindOf(src) {
 		return /vimeo/i.test(src) ? 'vimeo' : (/\/maps|maps\.google/i.test(src) ? 'maps' : 'youtube');
+	}
+
+	// catalog entry [key, label, category, USA 1/0] of an iframe URL, or null
+	function svcOf(src) {
+		var m = /^(?:https?:)?\/\/([^\/?#:]+)(?::\d+)?([^?#]*)/i.exec(src);
+		if (!m || !E || !E.s) {
+			return null;
+		}
+		var host = m[1].toLowerCase().replace(/^www\./, '');
+		var target = host + m[2];
+		var best = '';
+		var hostHit = null;
+		for (var p in PFX) {
+			if (!Object.prototype.hasOwnProperty.call(PFX, p) || p.split('/')[0] !== host) {
+				continue;
+			}
+			if (hostHit === null) {
+				hostHit = PFX[p];
+			}
+			if (p.length > best.length && target.indexOf(p) === 0) {
+				best = p;
+			}
+		}
+		var i = best ? PFX[best] : hostHit;
+		return i === null ? null : E.s[i] || null;
+	}
+
+	function blockable(src) {
+		return HOST.test(src) || !!svcOf(src);
 	}
 
 	function catOf(item) {
@@ -302,6 +399,7 @@
 		var frame = box.querySelector('iframe[data-mignuti-src]');
 		if (frame && allowedCat(frame.getAttribute('data-mignuti-consent') || catOf(box.getAttribute('data-mig-cs-item')))) {
 			load(box);
+			frame.setAttribute('data-mig-cs-cat', frame.getAttribute('data-mignuti-consent') || catOf(box.getAttribute('data-mig-cs-item')));
 		}
 	}
 
@@ -320,15 +418,36 @@
 		return n;
 	}
 
+	// Shopware's own video element, allowed one by one with its button: its cookie is set, the category is not.
+	function allowedVideo(frame) {
+		var m = /\bcms-element-(youtube|vimeo)-video__video\b/.exec(frame.className || '');
+		return !!m && getCookie(m[1] + '-video') !== null;
+	}
+
 	function wrap(frame) {
-		var src = frame.getAttribute('src') || '';
-		var kind = kindOf(src);
-		var item = kind === 'maps' ? 'googlemaps' : kind;
-		var cat = catOf(item);
-		if (cat === 'necessary' || allowedCat(cat) || !E || !E[kind] || frame.closest('.mig-cs-embed') || frame.hasAttribute('data-mig-cs-skip')) {
+		if (allowedVideo(frame)) {
 			return;
 		}
-		var t = E[kind];
+		var src = frame.getAttribute('src') || '';
+		var kind, item, cat, t;
+		if (HOST.test(src)) {
+			kind = kindOf(src);
+			item = kind === 'maps' ? 'googlemaps' : kind;
+			cat = catOf(item);
+			t = E && E[kind];
+		} else {
+			var svc = svcOf(src);
+			if (!svc) {
+				return;
+			}
+			var gt = E.gt || [];
+			item = svc[0];
+			cat = svc[2];
+			t = [String(gt[0] || '%s').replace('%s', svc[1]), String(gt[svc[3] ? 1 : 2] || '').replace('%s', svc[1]), gt[3] || ''];
+		}
+		if (cat === 'necessary' || allowedCat(cat) || !E || !t || frame.closest('.mig-cs-embed') || frame.hasAttribute('data-mig-cs-skip')) {
+			return;
+		}
 		frame.setAttribute('data-mignuti-src', src);
 		frame.setAttribute('data-mignuti-consent', cat);
 		frame.removeAttribute('src');
@@ -365,7 +484,7 @@
 			return;
 		}
 		if (n.tagName === 'IFRAME') {
-			if (HOST.test(n.getAttribute('src') || '')) {
+			if (blockable(n.getAttribute('src') || '')) {
 				wrap(n);
 			}
 			return;
@@ -379,7 +498,7 @@
 		}
 		Array.prototype.forEach.call(n.querySelectorAll('.mig-cs-embed[data-mig-cs-item]'), settle);
 		Array.prototype.forEach.call(n.querySelectorAll('iframe[src]'), function (f) {
-			if (HOST.test(f.getAttribute('src') || '')) {
+			if (blockable(f.getAttribute('src') || '')) {
 				wrap(f);
 			}
 		});
@@ -398,7 +517,7 @@
 	// iframes the server filter could not see (inserted by inline scripts before this one ran)
 	if (E) {
 		Array.prototype.forEach.call(d.querySelectorAll('iframe[src]'), function (f) {
-			if (HOST.test(f.getAttribute('src') || '')) {
+			if (blockable(f.getAttribute('src') || '')) {
 				wrap(f);
 			}
 		});
@@ -409,4 +528,5 @@
 		d.addEventListener('DOMContentLoaded', hookEmitter);
 	}
 	sync();
+	noteVideos();
 })(window, document);

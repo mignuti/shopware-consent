@@ -1,3 +1,40 @@
+# 1.2.1
+
+- Safari: the consent now lasts for the full configured lifetime. Safari deletes cookies written by JavaScript after
+  7 days, so visitors were asked again every week; the consent log now confirms the decision with the same cookie from
+  the server (shops on https; only if it matches the logged decision and the current banner version).
+- A damaged consent cookie no longer stops the scripts: it counts as "not decided", Google Consent Mode and the banner
+  work as usual.
+- Back/forward button: pages restored from the browser's cache show the current decision (no second log entry).
+- Withdrawal: the page reloads only if content of the withdrawn category actually ran on it – now also for videos of
+  Shopware's CMS element allowed through the banner.
+- No layout shift when placeholders are replaced for visitors who have already agreed.
+- Videos of Shopware's CMS element load again when the visitor allows only this video ("Load video"); before, a second
+  placeholder covered them.
+- Consent log: simultaneous decisions are no longer lost and cannot break the hash chain; the check lists all breaks
+  instead of only the first. Existing logs stay valid.
+- Rate limit of the consent log 120 decisions per hour and address (before: 60), IPv6 per /64 network; decisions rejected
+  because of it are counted and shown in the module.
+- Unclassified cookies: at most 50 new names per hour.
+- Site scan: the most specific catalog entry wins, preconnect/dns-prefetch hints and plain links no longer count as an
+  embed, hosts compare without "www.". Service catalog updated.
+- If you use your own Content Security Policy: the hash of the inline snippet has changed (see README).
+
+# 1.2.0
+
+- Site scan (Pro) over the whole shop instead of 40 pages: the start page of every domain, landing pages, the pages of
+  the footer and service navigation, all active visible categories and then all active products of the sales channel
+  (canonical SEO URL per language, otherwise the technical URL; variants once via their main product). New setting
+  "Site scan: maximum number of pages" (default 1000, allowed 1–5000). The progress shows "x of y pages scanned ·
+  n services found so far". Pages are read in batches straight from the database (no full entities), the scan state
+  stays compact.
+- 2-click placeholders for further embeds: iframes of hosts from the service catalog (e.g. Loom, Google Docs, Google
+  Forms, Calendly, Spotify, SoundCloud, Typeform, OpenStreetMap – 39 services) now get a placeholder as well, also when
+  a script inserts them later. Hosts are compared without a leading "www."; the label comes from the longest matching
+  catalog entry (docs.google.com/document → Google Docs, not Google Forms). The category is the one set for the service
+  in "Services from the catalog", otherwise the catalog's. Iframes of unknown hosts stay untouched.
+- Service catalog with 203 services (199 of them for Shopware), same data as WordPress, TYPO3 and JTL.
+
 # 1.1.0
 
 - Free and Pro: the plugin is now free software (GPL-2.0-or-later) and installable with Composer

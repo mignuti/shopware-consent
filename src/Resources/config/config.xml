@@ -120,6 +120,16 @@
             <helpText>Services the catalog does not know, as a JSON list: [{"name": "…", "provider": "…", "category": "statistics", "purpose": "…", "privacy": "https://…", "cookies": [{"name": "…", "type": "cookie", "duration": "…", "purpose": "…"}]}]. Written by the import.</helpText>
             <helpText lang="de-DE">Dienste, die der Katalog nicht kennt, als JSON-Liste: [{"name": "…", "provider": "…", "category": "statistics", "purpose": "…", "privacy": "https://…", "cookies": [{"name": "…", "type": "cookie", "duration": "…", "purpose": "…"}]}]. Wird vom Import gefüllt.</helpText>
         </input-field>
+        <input-field type="int">
+            <name>scanMaxPages</name>
+            <label>Site scan: maximum number of pages (Pro)</label>
+            <label lang="de-DE">Website-Prüfung: höchstens so viele Seiten (Pro)</label>
+            <defaultValue>1000</defaultValue>
+            <min>1</min>
+            <max>5000</max>
+            <helpText>The site scan fetches the whole shop: start page, landing pages, footer and service pages, all active categories, then all active products. Large shops take a few minutes per 1,000 pages. Allowed: 1–5000.</helpText>
+            <helpText lang="de-DE">Die Website-Prüfung ruft den ganzen Shop ab: Startseite, Landingpages, Footer- und Service-Seiten, alle aktiven Kategorien, dann alle aktiven Artikel. Große Shops brauchen je 1.000 Seiten einige Minuten. Erlaubt: 1–5000.</helpText>
+        </input-field>
     </card>
 
     <card>

@@ -1,3 +1,43 @@
+# 1.2.1
+
+- Safari: Die Einwilligung gilt jetzt über die ganze eingestellte Dauer. Safari löscht per JavaScript gesetzte Cookies
+  nach 7 Tagen, Besucher wurden deshalb jede Woche neu gefragt; der Einwilligungsnachweis bestätigt die Entscheidung
+  nun mit demselben Cookie vom Server (Shops über https; nur wenn es zur protokollierten Entscheidung und zur aktuellen
+  Banner-Version passt).
+- Ein beschädigtes Consent-Cookie hält die Skripte nicht mehr an: Es gilt als „nicht entschieden“, Google Consent Mode
+  und Banner arbeiten normal.
+- Zurück/Vor-Taste: Aus dem Browser-Zwischenspeicher wiederhergestellte Seiten zeigen die aktuelle Entscheidung (kein
+  zweiter Eintrag im Nachweis).
+- Widerruf: Die Seite lädt nur neu, wenn Inhalte der widerrufenen Kategorie dort tatsächlich liefen – jetzt auch bei
+  Videos aus Shopwares CMS-Element, die über den Banner erlaubt wurden.
+- Kein Verspringen des Layouts, wenn Platzhalter bei Besuchern mit Einwilligung ersetzt werden.
+- Videos aus Shopwares CMS-Element laden wieder, wenn der Besucher nur dieses Video erlaubt („Video laden“); bisher legte
+  sich ein zweiter Platzhalter darüber.
+- Einwilligungsnachweis: Gleichzeitige Entscheidungen gehen nicht mehr verloren und können die Hash-Kette nicht brechen;
+  die Prüfung nennt alle Bruchstellen statt nur der ersten. Bestehende Nachweise bleiben gültig.
+- Grenze des Nachweises 120 Entscheidungen je Stunde und Adresse (bisher 60), IPv6 je /64-Netz; deshalb abgelehnte
+  Entscheidungen werden gezählt und im Modul angezeigt.
+- Nicht zugeordnete Cookies: höchstens 50 neue Namen je Stunde.
+- Website-Prüfung: Der genaueste Katalogeintrag gewinnt, preconnect-/dns-prefetch-Hinweise und einfache Links zählen nicht
+  mehr als Einbettung, Server werden ohne „www.“ verglichen. Dienste-Katalog aktualisiert.
+- Wer eine eigene Content Security Policy nutzt: Der Hash des Inline-Snippets hat sich geändert (siehe README).
+
+# 1.2.0
+
+- Website-Prüfung (Pro) über den ganzen Shop statt 40 Seiten: Startseite jeder Domain, Landingpages, die Seiten der
+  Footer- und Service-Navigation, alle aktiven sichtbaren Kategorien und danach alle aktiven Artikel des
+  Verkaufskanals (kanonische SEO-URL je Sprache, sonst die technische URL; Varianten einmal über ihren Hauptartikel).
+  Neue Einstellung „Website-Prüfung: höchstens so viele Seiten“ (Standard 1000, erlaubt 1–5000). Der Fortschritt zeigt
+  „x von y Seiten geprüft · bisher n Dienste gefunden“. Die Seiten werden blockweise direkt aus der Datenbank gelesen
+  (keine vollständigen Entitäten), der Prüfstand bleibt kompakt.
+- 2-Klick-Platzhalter für weitere Einbettungen: iframes von Servern aus dem Dienste-Katalog (z. B. Loom, Google Docs,
+  Google Forms, Calendly, Spotify, SoundCloud, Typeform, OpenStreetMap – 39 Dienste) bekommen jetzt ebenfalls einen
+  Platzhalter, auch wenn ein Skript sie später einfügt. Server werden ohne führendes „www.“ verglichen; die Beschriftung
+  kommt vom längsten passenden Katalogeintrag (docs.google.com/document → Google Docs, nicht Google Forms). Die
+  Kategorie ist die in „Dienste aus dem Katalog“ für den Dienst eingestellte, sonst die aus dem Katalog. iframes
+  unbekannter Server bleiben unverändert.
+- Dienste-Katalog mit 203 Diensten (199 davon für Shopware), dieselben Daten wie in WordPress, TYPO3 und JTL.
+
 # 1.1.0
 
 - Free und Pro: Das Plugin ist jetzt freie Software (GPL-2.0-or-later) und per Composer installierbar

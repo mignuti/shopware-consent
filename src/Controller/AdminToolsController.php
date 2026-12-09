@@ -177,6 +177,8 @@ final class AdminToolsController
             'total' => \count((array) ($state['urls'] ?? [])),
             'pos' => (int) ($state['pos'] ?? 0),
             'scanned' => (int) ($state['scanned'] ?? 0),
+            'found' => Scanner::foundCount($state),
+            'maxPages' => $this->scanner->maxPages($channel),
             'failed' => (int) ($state['failed'] ?? 0),
             'failedUrls' => (array) ($state['failedUrls'] ?? []),
             'finished' => (int) ($state['finished'] ?? 0),

@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"checked": "2026-12-01",
+	"checked": "2026-12-06",
 	"note": "Canonical service catalog of Mignuti Consent (WordPress + TYPO3). Facts only from the providers' public documentation (cookieDoc / source). \"laut Anbieter / per provider\" = the provider documents no duration. Copy into the packages with: node tools/consent-services/sync.mjs \"detect\" = hosts (host or host/path prefix, subdomains included) and regex patterns (PCRE-compatible, matched against the raw HTML) used by the site scan (WORD-124).",
 	"services": {
 		"gtm": {
@@ -66,9 +66,50 @@
 						"en": "Used to persist session state (name contains the container/measurement ID)."
 					},
 					"source": "https://support.google.com/analytics/answer/11397207"
+				},
+				{
+					"name": "_gid",
+					"type": "cookie",
+					"duration": {
+						"de": "24 Stunden",
+						"en": "24 hours"
+					},
+					"purpose": {
+						"de": "Dient zur Unterscheidung von Nutzern. Wird von gtag.js/analytics.js für Universal-Analytics-Properties (UA-…) gesetzt, nicht von reinen GA4-Tags.",
+						"en": "Used to distinguish users. Set by gtag.js/analytics.js for Universal Analytics properties (UA-…), not by GA4-only tags."
+					},
+					"source": "https://web.archive.org/web/20240101021721/https://developers.google.com/analytics/devguides/collection/analyticsjs/cookie-usage"
+				},
+				{
+					"name": "_gat",
+					"type": "cookie",
+					"duration": {
+						"de": "1 Minute",
+						"en": "1 minute"
+					},
+					"purpose": {
+						"de": "Drosselt die Anfragerate. Wird von gtag.js/analytics.js für Universal-Analytics-Properties gesetzt (über Google Tag Manager als _dc_gtm_<Property-ID>).",
+						"en": "Used to throttle the request rate. Set by gtag.js/analytics.js for Universal Analytics properties (named _dc_gtm_<property-id> when deployed via Google Tag Manager)."
+					},
+					"source": "https://web.archive.org/web/20240101021721/https://developers.google.com/analytics/devguides/collection/analyticsjs/cookie-usage"
+				},
+				{
+					"name": "_gat_*",
+					"type": "cookie",
+					"duration": {
+						"de": "ca. 1 Minute (beobachtet)",
+						"en": "about 1 minute (observed)"
+					},
+					"purpose": {
+						"de": "Variante von _gat mit der Property-ID im Namen (beobachtet als _gat_UA-…, von gtag.js mit Universal-Analytics-ID gesetzt); drosselt die Anfragerate.",
+						"en": "Variant of _gat with the property ID in its name (observed as _gat_UA-…, set by gtag.js with a Universal Analytics ID); throttles the request rate."
+					},
+					"source": "observed:www.zfh.de",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "Google documents the name as _ga_<container-id>. Durations are the default expiration; the website can change cookie expiry in the tag configuration. Additional cookies when Google Ads is linked are documented separately (see gads).",
+			"notes": "Google documents the name as _ga_<container-id>. Durations are the default expiration; the website can change cookie expiry in the tag configuration. Additional cookies when Google Ads is linked are documented separately (see gads). _gid and _gat are documented in Google's former page \"gtag.js and analytics.js (Universal Analytics) - cookie usage\" (developers.google.com, removed after the UA sunset; cited via the Internet Archive snapshot of 2024-01-01). Current GA4 documentation (answer 11397207) lists only _ga and _ga_<container-id>; _gid/_gat_* still occur where a site keeps a UA-… ID in gtag.js (observed on www.zfh.de on 2026-12-09: _gid 1 day, _gat_UA-… about 1 minute).",
 			"detect": {
 				"hosts": [
 					"google-analytics.com",
@@ -183,14 +224,28 @@
 						"en": "Checks whether the browser accepts cookies."
 					},
 					"source": "https://business.safety.google/adscookies/"
+				},
+				{
+					"name": "_gcl_ls",
+					"type": "localStorage",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Vom Google-Tag (gtag.js) neben den _gcl_*-Cookies auf der Website-Domain angelegt; enthält Zähler zur Konversionsmessung (Schema „gcl“). Von Google nicht dokumentiert.",
+						"en": "Created by the Google tag (gtag.js) next to the _gcl_* cookies on the website domain; holds counters for conversion measurement (schema \"gcl\"). Not documented by Google."
+					},
+					"source": "observed:www.zfh.de",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "Google lists the _gcl_* cookies as set on the partner (website) domain with purposes Analytics, Advertising, Security. IDE and test_cookie are set on Google ad domains and only occur if remarketing/Floodlight features are used. policies.google.com/technologies/cookies also lists the _gcl_ prefix with 90 days.",
+			"notes": "Google lists the _gcl_* cookies as set on the partner (website) domain with purposes Analytics, Advertising, Security. IDE and test_cookie are set on Google ad domains and only occur if remarketing/Floodlight features are used. policies.google.com/technologies/cookies also lists the _gcl_ prefix with 90 days. _gcl_ls is not listed on business.safety.google/adscookies or policies.google.com/technologies/cookies (checked 2026-12-09); observed in localStorage on www.zfh.de and in a test page with gtag.js (AW- ID, ?gclid=…) on 2026-12-09.",
 			"detect": {
 				"hosts": [
 					"googleadservices.com",
-					"googlesyndication.com",
-					"doubleclick.net"
+					"googleads.g.doubleclick.net"
 				],
 				"patterns": [
 					"googletagmanager\\.com/gtag/js\\?id=AW-",
@@ -397,9 +452,39 @@
 					"source": "observed:www.youtube-nocookie.com",
 					"checked": "2026-12-01",
 					"observed": true
+				},
+				{
+					"name": "YtIdbMeta",
+					"type": "indexedDB",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "IndexedDB-Datenbank, im erweiterten Datenschutzmodus (youtube-nocookie.com) schon beim Laden des Players beobachtet; Zweck nicht dokumentiert.",
+						"en": "IndexedDB database observed in privacy-enhanced mode (youtube-nocookie.com) as soon as the player loads; purpose not documented."
+					},
+					"source": "observed:www.youtube-nocookie.com",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "yt-player-caption-persistence",
+					"type": "localStorage",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "Im erweiterten Datenschutzmodus (youtube-nocookie.com) nach dem Abspielen beobachtet; dem Namen nach Untertitel-Einstellung, Zweck nicht dokumentiert.",
+						"en": "Observed in privacy-enhanced mode (youtube-nocookie.com) after playback; by its name a caption setting, purpose not documented."
+					},
+					"source": "observed:www.youtube-nocookie.com",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "Google's cookie page lists these as YouTube cookies but does not say which of them are set in privacy-enhanced mode (youtube-nocookie.com). YouTube Help (https://support.google.com/youtube/answer/171780) only says privacy-enhanced mode 'prevents the use of views of embedded YouTube content from influencing the viewer's browsing experience on YouTube' and says nothing about cookies or local storage. localStorage items such as yt-remote-* are NOT documented by Google and are therefore not listed. VISITOR_INFO1_LIVE duration is not stated on the page. Entries marked observed were measured by Mignuti in Chromium on 2026-12-01 and are not provider statements.",
+			"notes": "Google's cookie page lists these as YouTube cookies but does not say which of them are set in privacy-enhanced mode (youtube-nocookie.com). YouTube Help (https://support.google.com/youtube/answer/171780) only says privacy-enhanced mode 'prevents the use of views of embedded YouTube content from influencing the viewer's browsing experience on YouTube' and says nothing about cookies or local storage. localStorage items such as yt-remote-* are NOT documented by Google and are therefore not listed. VISITOR_INFO1_LIVE duration is not stated on the page. Entries marked observed were measured by Mignuti in Chromium on 2026-12-01 and are not provider statements. Measurement 2026-12-09 (fresh Chromium context, youtube-nocookie.com embed, loaded and played 15 s): still no cookies, including partitioned ones; TESTCOOKIESENABLED was not set, so it is not listed. LAST_RESULT_ENTRY_KEY is the localStorage item ytidb::LAST_RESULT_ENTRY_KEY (scanners report it as a cookie); its value carries a YouTube-internal expiration 30 days after creation. IndexedDB database YtIdbMeta appears on load.",
 			"detect": {
 				"hosts": [
 					"youtube.com",
@@ -617,16 +702,47 @@
 						"en": "Set by Meta (domain facebook.com) to deliver and measure ads and improve their relevance."
 					},
 					"source": "https://www.facebook.com/privacy/policies/cookies/printable/"
+				},
+				{
+					"name": "lastExternalReferrer",
+					"type": "localStorage",
+					"duration": {
+						"de": "90 Tage (laut Pixel-Code, beobachtet)",
+						"en": "90 days (per pixel code, observed)"
+					},
+					"purpose": {
+						"de": "Speichert, woher der Besucher zuletzt von außen kam („fb“, „ig“, „other“ oder „empty“), und sendet diese Kategorie mit Pixel-Ereignissen mit (Plugin „LastExternalReferrer“ der Pixel-Konfiguration).",
+						"en": "Stores where the visitor last came from externally (\"fb\", \"ig\", \"other\" or \"empty\") and sends this category with pixel events (plugin \"LastExternalReferrer\" of the pixel configuration)."
+					},
+					"source": "observed:connect.facebook.net",
+					"checked": "2026-12-09",
+					"observed": true
+				},
+				{
+					"name": "lastExternalReferrerTime",
+					"type": "localStorage",
+					"duration": {
+						"de": "90 Tage (laut Pixel-Code, beobachtet)",
+						"en": "90 days (per pixel code, observed)"
+					},
+					"purpose": {
+						"de": "Zeitstempel zu lastExternalReferrer; nach 90 Tagen löscht das Pixel beide Einträge.",
+						"en": "Timestamp for lastExternalReferrer; after 90 days the pixel deletes both items."
+					},
+					"source": "observed:connect.facebook.net",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "_fbp 90 days and fr 90 days from Meta's cookie policy (printable version, mbasic.facebook.com/privacy/policies/cookies/printable/, read 2026-11-30). _fbc: 90 days, Meta's recommended expiry in the Conversions API docs. datr not listed (not part of the pixel). Provider entity via meta.com legal pages. DPF status from a dataprivacyframework.gov search snippet.",
+			"notes": "_fbp 90 days and fr 90 days from Meta's cookie policy (printable version, mbasic.facebook.com/privacy/policies/cookies/printable/, read 2026-11-30). _fbc: 90 days, Meta's recommended expiry in the Conversions API docs. datr not listed (not part of the pixel). Provider entity via meta.com legal pages. DPF status from a dataprivacyframework.gov search snippet. lastExternalReferrer/lastExternalReferrerTime are not documented by Meta (not in the cookie policy or the pixel developer docs, checked 2026-12-09). Observed in localStorage on www.zfh.de after consent; behaviour read from the pixel configuration script connect.facebook.net/signals/config/<pixel-id> (localStorage keys, 90-day expiry check, parameter \"ler\"). Not set in Facebook/Instagram in-app browsers per that code.",
 			"detect": {
 				"hosts": [
-					"connect.facebook.net",
+					"connect.facebook.net/signals",
 					"facebook.com/tr"
 				],
 				"patterns": [
-					"fbq\\(\\s*['\"]init['\"]"
+					"fbq\\(\\s*['\"]init['\"]",
+					"connect\\.facebook\\.net/[\\w-]+/fbevents\\.js"
 				]
 			}
 		},
@@ -1031,9 +1147,24 @@
 						"en": "Temporarily holds tracking events before they are sent (session or local storage)."
 					},
 					"source": "https://knowledge.hubspot.com/privacy-and-consent/what-cookies-does-hubspot-set-in-a-visitor-s-browser"
+				},
+				{
+					"name": "hs-cta-interactions",
+					"type": "indexedDB",
+					"duration": {
+						"de": "ohne Ablauf (beobachtet)",
+						"en": "no expiration (observed)"
+					},
+					"purpose": {
+						"de": "IndexedDB-Datenbank des HubSpot-Codes, dem Namen nach für Interaktionen mit HubSpot-CTAs; von HubSpot nicht dokumentiert, Zweck nicht belegt.",
+						"en": "IndexedDB database of the HubSpot code, by its name for interactions with HubSpot CTAs; not documented by HubSpot, purpose not confirmed."
+					},
+					"source": "observed:www.zfh.de",
+					"checked": "2026-12-09",
+					"observed": true
 				}
 			],
-			"notes": "HubSpot privacy policy section 2.7: HubSpot Ireland Limited is controller for website visitors in the EEA/UK of HubSpot's own sites; for customers' sites HubSpot acts as processor under the DPA. The policy gives no street address for HubSpot Ireland Limited (only HubSpot, Inc., Two Canal Park, Cambridge, MA 02141, USA); street address omitted. Policy section 4.3: 'HubSpot complies with the EU-U.S. Data Privacy Framework'. __hmpl and hublytics_events_53 are documented as 'session or local storage' without expiry; type set to localStorage as the more persistent case. Membership/password cookies (__hsmem, <id>_key, etc.) omitted because they only apply to HubSpot-hosted pages.",
+			"notes": "HubSpot privacy policy section 2.7: HubSpot Ireland Limited is controller for website visitors in the EEA/UK of HubSpot's own sites; for customers' sites HubSpot acts as processor under the DPA. The policy gives no street address for HubSpot Ireland Limited (only HubSpot, Inc., Two Canal Park, Cambridge, MA 02141, USA); street address omitted. Policy section 4.3: 'HubSpot complies with the EU-U.S. Data Privacy Framework'. __hmpl and hublytics_events_53 are documented as 'session or local storage' without expiry; type set to localStorage as the more persistent case. Membership/password cookies (__hsmem, <id>_key, etc.) omitted because they only apply to HubSpot-hosted pages. hs-cta-interactions (IndexedDB) is not on HubSpot's cookie page (checked 2026-12-09); observed on www.zfh.de after consent on 2026-12-09.",
 			"detect": {
 				"hosts": [
 					"js.hs-scripts.com",
@@ -1721,7 +1852,7 @@
 					"source": "local source: D:\\_apps\\chatbot\\widget\\src\\ui\\ChatPanel.tsx"
 				}
 			],
-			"notes": "Category \"necessary\": the widget stores nothing before the visitor opens the chat; storage then only serves the service the visitor explicitly requested (§ 25 Abs. 2 Nr. 2 TDDDG, as stated in docs/legal/customer-docs/datenschutz-snippet.md of the chatbot). Sites that load the widget only after consent override it (e.g. chatbot:preferences). Country empty: per the snippet all sub-processors process in the EU (Anthropic Ireland Ltd. on AWS Frankfurt, OpenAI Ireland Ltd., Supabase Inc. in Frankfurt, Cloudflare Inc. EU edge); Supabase Inc. and Cloudflare Inc. are US companies, Anthropic and OpenAI have US parents. Storage keys from the widget source (D:\\_apps\\chatbot\\widget\\src).",
+			"notes": "Category \"necessary\": the widget stores nothing before the visitor opens the chat; storage then only serves the service the visitor explicitly requested (§ 25 Abs. 2 Nr. 2 TDDDG, as stated in docs/legal/customer-docs/datenschutz-snippet.md of the chatbot). Sites that load the widget only after consent override it (e.g. chatbot:preferences). Country empty: per the snippet all sub-processors process in the EU (Anthropic Ireland Ltd. on AWS Frankfurt, OpenAI Ireland Ltd., Supabase Inc. in Frankfurt, Cloudflare Inc. EU edge); Supabase Inc. and Cloudflare Inc. are US companies, Anthropic and OpenAI have US parents. Storage keys from the widget source (D:\\_apps\\chatbot\\widget\\src). Widget versions from 2026-11-04 to 2026-11-30 wrote a design cache MignutiChatbot.cfg.<projectId> into sessionStorage on page load (before the chat was opened); removed in chatbot commit 110ec6b3 (2026-11-30). The live widget (widget.mignuti.com/v1.js, checked 2026-12-09) no longer uses it, so scans from before December may still list it. Not listed as a current entry.",
 			"detect": {
 				"hosts": [
 					"chatbot.mignuti.com"
@@ -1870,6 +2001,79 @@
 					"source": "https://developer.wordpress.org/advanced-administration/wordpress/cookies/"
 				}
 			]
+		},
+		"typo3": {
+			"name": "TYPO3",
+			"provider": {
+				"de": "Website-Betreiber",
+				"en": "Website operator"
+			},
+			"category": "necessary",
+			"platform": "typo3",
+			"purpose": {
+				"de": "Cookies des Content-Management-Systems TYPO3 für Formularschutz (CSRF), Frontend-Anmeldung und angemeldete Redakteure.",
+				"en": "Cookies of the TYPO3 content management system for form protection (CSRF), frontend login and logged-in editors."
+			},
+			"privacy": "",
+			"cookieDoc": "https://docs.typo3.org/m/typo3/reference-coreapi/12.4/en-us/ApiOverview/Authentication/CSRFlikeRequestTokenHandling.html",
+			"country": "",
+			"dpf": false,
+			"cookies": [
+				{
+					"name": "__Secure-typo3nonce_*",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung",
+						"en": "session"
+					},
+					"purpose": {
+						"de": "Nonce zum Request-Token (CSRF-Schutz) von Formularen, z. B. der Frontend-Anmeldung; Name bei HTTPS-Aufrufen.",
+						"en": "Nonce for the request token (CSRF protection) of forms such as the frontend login; name used for HTTPS requests."
+					},
+					"source": "https://docs.typo3.org/m/typo3/reference-coreapi/12.4/en-us/ApiOverview/Authentication/CSRFlikeRequestTokenHandling.html"
+				},
+				{
+					"name": "typo3nonce_*",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung",
+						"en": "session"
+					},
+					"purpose": {
+						"de": "Wie __Secure-typo3nonce_*, Name bei unverschlüsselten HTTP-Aufrufen.",
+						"en": "Same as __Secure-typo3nonce_*, name used for plain HTTP requests."
+					},
+					"source": "https://docs.typo3.org/m/typo3/reference-coreapi/12.4/en-us/ApiOverview/Authentication/CSRFlikeRequestTokenHandling.html"
+				},
+				{
+					"name": "fe_typo_user",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung (Standard; mit [FE][lifetime] > 0 entsprechend länger)",
+						"en": "session (default; longer if [FE][lifetime] > 0)"
+					},
+					"purpose": {
+						"de": "Sitzungs-ID angemeldeter Frontend-Benutzer.",
+						"en": "Session ID of logged-in frontend users."
+					},
+					"source": "https://github.com/TYPO3/typo3/blob/13.4/typo3/sysext/core/Configuration/DefaultConfigurationDescription.yaml"
+				},
+				{
+					"name": "be_typo_user",
+					"type": "cookie",
+					"duration": {
+						"de": "Sitzung",
+						"en": "session"
+					},
+					"purpose": {
+						"de": "Sitzung angemeldeter Backend-Benutzer (Redakteure), auch beim Aufruf des Frontends.",
+						"en": "Session of logged-in backend users (editors), also when they view the frontend."
+					},
+					"source": "https://docs.typo3.org/typo3cms/extensions/core/Changelog/8.7.x/Feature-90351-ConfigureTYPO3-shippedCookiesWithSameSiteFlag.html"
+				}
+			],
+			"notes": "typo3nonce: TYPO3 >= 12 (Feature #97305), session cookie, httponly, samesite=strict; removed by the middleware when no nonce is needed. fe_typo_user/be_typo_user purposes from the TYPO3 changelog Feature #90351. fe_typo_user lifetime: [FE][lifetime] default 0 = session cookie (DefaultConfiguration.php / DefaultConfigurationDescription.yaml, TYPO3 13.4); be_typo_user: [BE][lifetime] is not set by default, SetCookieService then sets a session cookie (typo3/sysext/core/Classes/Http/SetCookieService.php, 13.4). Cookie names can be changed via [FE][cookieName] / [BE][cookieName]. Typo3InstallTool and be_lastLoginProvider omitted: only set in the backend / install tool, not for website visitors. __Secure-typo3nonce_* reported by a Cookiebot scan of www.zfh.de (2026-11-26).",
+			"checked": "2026-12-09"
 		},
 		"gfonts": {
 			"name": "Google Fonts",
@@ -2418,7 +2622,8 @@
 				],
 				"patterns": [
 					"surveyoptin",
-					"merchantwidget"
+					"merchantwidget",
+					"apis\\.google\\.com/js/platform\\.js\\?onload=renderOptIn"
 				]
 			},
 			"checked": "2026-12-01"
@@ -2496,12 +2701,12 @@
 			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
 			"detect": {
 				"hosts": [
-					"connect.facebook.net",
 					"facebook.com/plugins",
 					"web.facebook.com/plugins"
 				],
 				"patterns": [
-					"class=[\"'][^\"']*fb-(post|page|video|like)"
+					"class=[\"'][^\"']*fb-(post|page|video|like)",
+					"connect\\.facebook\\.net/[\\w-]+/(sdk|all)(/[\\w.-]+)?\\.js"
 				]
 			},
 			"block": {
@@ -2788,7 +2993,7 @@
 			"detect": {
 				"hosts": [
 					"tiktok.com/embed",
-					"www.tiktok.com/embed.js"
+					"tiktok.com/embed.js"
 				],
 				"patterns": [
 					"class=[\"'][^\"']*tiktok-embed"
@@ -3299,7 +3504,7 @@
 				"hosts": [
 					"code.etracker.com",
 					"static.etracker.com",
-					"www.etracker.de"
+					"etracker.de"
 				],
 				"patterns": [
 					"_etracker\\.",
@@ -3670,7 +3875,7 @@
 			"detect": {
 				"hosts": [
 					"containers.piwik.pro",
-					".piwik.pro/ppms.js"
+					"piwik.pro/ppms.js"
 				],
 				"patterns": [
 					"ppms\\."
@@ -3779,7 +3984,6 @@
 			"notes": "Cookie list per the provider’s documentation (source and check date per entry).",
 			"detect": {
 				"hosts": [
-					"assets.adobedtm.com",
 					"omtrdc.net",
 					"2o7.net"
 				],
@@ -6218,7 +6422,7 @@
 			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
 			"detect": {
 				"hosts": [
-					"www.etermin.net"
+					"etermin.net"
 				],
 				"patterns": []
 			},
@@ -7271,6 +7475,2021 @@
 				"patterns": []
 			},
 			"checked": "2026-12-01"
+		},
+		"fullstory": {
+			"name": "FullStory",
+			"provider": "FullStory, Inc., USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Analyse des Nutzungsverhaltens mit FullStory (Klicks, Mausbewegungen, Scrolltiefe, Sitzungsaufzeichnungen).",
+				"en": "Behaviour analytics with FullStory (clicks, mouse movements, scroll depth, session recordings)."
+			},
+			"privacy": "https://www.fullstory.com/legal/privacy-policy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"edge.fullstory.com",
+					"fullstory.com/s/fs.js"
+				],
+				"patterns": [
+					"window\\[['\"]_fs_org['\"]\\]",
+					"_fs_namespace"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"luckyorange": {
+			"name": "Lucky Orange",
+			"provider": "Lucky Orange LLC, USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Analyse des Nutzungsverhaltens mit Lucky Orange (Klicks, Mausbewegungen, Scrolltiefe, Sitzungsaufzeichnungen).",
+				"en": "Behaviour analytics with Lucky Orange (clicks, mouse movements, scroll depth, session recordings)."
+			},
+			"privacy": "https://www.luckyorange.com/legal/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tools.luckyorange.com",
+					"luckyorange.net",
+					"cdn.luckyorange.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"crazyegg": {
+			"name": "Crazy Egg",
+			"provider": "Crazy Egg, Inc., USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Analyse des Nutzungsverhaltens mit Crazy Egg (Klicks, Mausbewegungen, Scrolltiefe, Sitzungsaufzeichnungen).",
+				"en": "Behaviour analytics with Crazy Egg (clicks, mouse movements, scroll depth, session recordings)."
+			},
+			"privacy": "https://www.crazyegg.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"script.crazyegg.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"contentsquare": {
+			"name": "Contentsquare",
+			"provider": "Contentsquare SAS, France",
+			"category": "statistics",
+			"purpose": {
+				"de": "Analyse des Nutzungsverhaltens mit Contentsquare (Klicks, Mausbewegungen, Scrolltiefe, Sitzungsaufzeichnungen).",
+				"en": "Behaviour analytics with Contentsquare (clicks, mouse movements, scroll depth, session recordings)."
+			},
+			"privacy": "https://contentsquare.com/privacy-center/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"t.contentsquare.net",
+					"c.contentsquare.net"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"mapp_intelligence": {
+			"name": "Mapp Intelligence (Webtrekk)",
+			"provider": "Mapp Digital Germany GmbH, Germany",
+			"category": "statistics",
+			"purpose": {
+				"de": "Webanalyse mit Mapp Intelligence: wertet die Nutzung der Website statistisch aus.",
+				"en": "Web analytics with Mapp Intelligence: measures how the website is used."
+			},
+			"privacy": "https://mapp.com/de/datenschutz/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"responder.wt-safetag.com"
+				],
+				"patterns": [
+					"wtSmart",
+					"webtrekkV3",
+					"webtrekk_config"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"piano_analytics": {
+			"name": "Piano Analytics (AT Internet)",
+			"provider": "AT Internet SAS, France",
+			"category": "statistics",
+			"purpose": {
+				"de": "Webanalyse mit Piano Analytics: wertet die Nutzung der Website statistisch aus.",
+				"en": "Web analytics with Piano Analytics: measures how the website is used."
+			},
+			"privacy": "https://piano.io/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tag.aticdn.net",
+					"xiti.com"
+				],
+				"patterns": [
+					"ATInternet\\.Tracker",
+					"pa\\.setConfigurations"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"statcounter": {
+			"name": "StatCounter",
+			"provider": "StatCounter Ltd, Ireland",
+			"category": "statistics",
+			"purpose": {
+				"de": "Webanalyse mit StatCounter: wertet die Nutzung der Website statistisch aus.",
+				"en": "Web analytics with StatCounter: measures how the website is used."
+			},
+			"privacy": "https://statcounter.com/about/legal/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"statcounter.com/counter",
+					"c.statcounter.com"
+				],
+				"patterns": [
+					"sc_project\\s*="
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"clicky": {
+			"name": "Clicky",
+			"provider": "Roxr Software Ltd., USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Webanalyse mit Clicky: wertet die Nutzung der Website statistisch aus.",
+				"en": "Web analytics with Clicky: measures how the website is used."
+			},
+			"privacy": "https://clicky.com/terms/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"static.getclicky.com",
+					"in.getclicky.com"
+				],
+				"patterns": [
+					"clicky_site_ids"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"yandex_metrica": {
+			"name": "Yandex Metrica",
+			"provider": "YANDEX LLC, Russia",
+			"category": "statistics",
+			"purpose": {
+				"de": "Analyse des Nutzungsverhaltens mit Yandex Metrica (Klicks, Mausbewegungen, Scrolltiefe, Sitzungsaufzeichnungen).",
+				"en": "Behaviour analytics with Yandex Metrica (clicks, mouse movements, scroll depth, session recordings)."
+			},
+			"privacy": "https://yandex.com/legal/confidential/",
+			"cookieDoc": "https://yandex.com/support/metrica/general/cookie-usage.html",
+			"country": "Russia",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Data is processed in Russia; there is no adequacy decision of the EU Commission for Russia. Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"mc.yandex.ru",
+					"mc.yandex.com"
+				],
+				"patterns": [
+					"ym\\(\\s*\\d+\\s*,\\s*['\"]init"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"pirsch": {
+			"name": "Pirsch Analytics",
+			"provider": "Emvi Software GmbH, Germany",
+			"category": "statistics",
+			"purpose": {
+				"de": "Webanalyse mit Pirsch (cookielos): wertet die Nutzung der Website statistisch aus.",
+				"en": "Web analytics with Pirsch (cookielos): measures how the website is used."
+			},
+			"privacy": "https://pirsch.io/privacy",
+			"cookieDoc": "https://pirsch.io/privacy",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "The provider states that the service sets no cookies.",
+			"detect": {
+				"hosts": [
+					"api.pirsch.io"
+				],
+				"patterns": [
+					"id=[\"']pirschjs[\"']",
+					"pirsch(-extended)?(\\.min)?\\.js"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"wiredminds": {
+			"name": "WiredMinds",
+			"provider": "WiredMinds GmbH, Lindenspürstraße 32, 70176 Stuttgart, Germany",
+			"category": "marketing",
+			"purpose": {
+				"de": "Besuchererkennung für den Vertrieb: ordnet Besuche anhand der IP-Adresse Unternehmen zu.",
+				"en": "Lead identification for sales: assigns visits to companies based on the IP address."
+			},
+			"privacy": "https://www.wiredminds.de/datenschutz/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"wm.wiredminds.de"
+				],
+				"patterns": [
+					"wiredminds\\.(count|registerTrackingCode)"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"segment": {
+			"name": "Segment (Twilio)",
+			"provider": "Twilio Inc., USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Sammelt Nutzungsdaten und leitet sie an angebundene Analyse- und Marketingdienste weiter (Segment).",
+				"en": "Collects usage data and forwards it to connected analytics and marketing tools (Segment)."
+			},
+			"privacy": "https://www.twilio.com/en-us/legal/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cdn.segment.com",
+					"api.segment.io"
+				],
+				"patterns": [
+					"analytics\\.load\\(\\s*['\"][A-Za-z0-9]{20,}"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"tealium": {
+			"name": "Tealium iQ",
+			"provider": "Tealium Inc., 9605 Scranton Road, San Diego, CA 92121, USA",
+			"category": "statistics",
+			"purpose": {
+				"de": "Tag-Management mit Tealium: lädt weitere Analyse- oder Werbe-Skripte; diese können Cookies setzen.",
+				"en": "Tag management with Tealium: loads further analytics or advertising scripts, which may set cookies."
+			},
+			"privacy": "https://tealium.com/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "The category depends on the tags Tealium loads. Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tags.tiqcdn.com"
+				],
+				"patterns": [
+					"utag\\.js"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"adobe_tags": {
+			"name": "Adobe Experience Platform Tags (Launch)",
+			"provider": "Adobe Systems Software Ireland Limited, 4-6 Riverwalk, Citywest Business Campus, Dublin 24, Ireland",
+			"category": "statistics",
+			"purpose": {
+				"de": "Tag-Management mit Adobe Experience Platform: lädt weitere Analyse- oder Werbe-Skripte; diese können Cookies setzen.",
+				"en": "Tag management with Adobe Experience Platform: loads further analytics or advertising scripts, which may set cookies."
+			},
+			"privacy": "https://www.adobe.com/privacy/policy.html",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "The category depends on the tags it loads. Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"assets.adobedtm.com"
+				],
+				"patterns": [
+					"_satellite\\."
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"quora_pixel": {
+			"name": "Quora Pixel",
+			"provider": "Quora, Inc., USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Conversion-Messung und Remarketing für Werbeanzeigen bei Quora.",
+				"en": "Conversion tracking and remarketing for ads on Quora."
+			},
+			"privacy": "https://www.quora.com/about/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"a.quora.com/qevents.js",
+					"q.quora.com"
+				],
+				"patterns": [
+					"qp\\(\\s*['\"]init"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"yahoo_dot": {
+			"name": "Yahoo Dot Tag (Yahoo DSP)",
+			"provider": "Yahoo EMEA Limited, Ireland",
+			"category": "marketing",
+			"purpose": {
+				"de": "Conversion-Messung und Remarketing für Werbeanzeigen bei Yahoo.",
+				"en": "Conversion tracking and remarketing for ads on Yahoo."
+			},
+			"privacy": "https://legal.yahoo.com/ie/en/yahoo/privacy/index.html",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"s.yimg.com/wi/ytc.js",
+					"sp.analytics.yahoo.com"
+				],
+				"patterns": [
+					"YAHOO\\.ydn\\."
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"adform": {
+			"name": "Adform",
+			"provider": "Adform A/S, Denmark",
+			"category": "marketing",
+			"purpose": {
+				"de": "Conversion-Messung und Remarketing für Werbeanzeigen bei Adform.",
+				"en": "Conversion tracking and remarketing for ads on Adform."
+			},
+			"privacy": "https://site.adform.com/privacy-center/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"track.adform.net",
+					"s2.adform.net",
+					"a2.adform.net"
+				],
+				"patterns": [
+					"_adftrack"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"tradedesk": {
+			"name": "The Trade Desk",
+			"provider": "The Trade Desk, Inc., USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Conversion-Messung und Remarketing für Werbeanzeigen bei The Trade Desk.",
+				"en": "Conversion tracking and remarketing for ads on The Trade Desk."
+			},
+			"privacy": "https://www.thetradedesk.com/general/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"js.adsrvr.org",
+					"insight.adsrvr.org",
+					"match.adsrvr.org"
+				],
+				"patterns": [
+					"ttd_dom_ready"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"quantcast": {
+			"name": "Quantcast",
+			"provider": "Quantcast International Limited, Beaux Lane House, Lower Mercer Street, Dublin 2, Ireland",
+			"category": "marketing",
+			"purpose": {
+				"de": "Zielgruppenmessung und Werbung über Quantcast.",
+				"en": "Audience measurement and advertising via Quantcast."
+			},
+			"privacy": "https://www.quantcast.com/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"quantserve.com",
+					"secure.quantserve.com",
+					"pixel.quantserve.com"
+				],
+				"patterns": [
+					"_qevents"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"teads": {
+			"name": "Teads",
+			"provider": "Teads S.A., Luxembourg",
+			"category": "marketing",
+			"purpose": {
+				"de": "Video-Werbung und Conversion-Messung über Teads.",
+				"en": "Video advertising and conversion tracking via Teads."
+			},
+			"privacy": "https://www.teads.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"a.teads.tv",
+					"p.teads.tv",
+					"t.teads.tv"
+				],
+				"patterns": [
+					"teads_pixel"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"tradedoubler": {
+			"name": "Tradedoubler",
+			"provider": "Tradedoubler AB, Sweden",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über Tradedoubler zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via Tradedoubler."
+			},
+			"privacy": "https://www.tradedoubler.com/en/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tbs.tradedoubler.com",
+					"swrap.tradedoubler.com",
+					"clk.tradedoubler.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"cj_affiliate": {
+			"name": "CJ Affiliate",
+			"provider": "Commission Junction LLC, USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über CJ Affiliate zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via CJ Affiliate."
+			},
+			"privacy": "https://www.cj.com/legal/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"emjcd.com",
+					"mczbf.com",
+					"anrdoezrs.net"
+				],
+				"patterns": [
+					"cj\\.(sitePage|order)\\s*="
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"financeads": {
+			"name": "financeAds",
+			"provider": "financeAds GmbH & Co. KG, Germany",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über financeAds zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via financeAds."
+			},
+			"privacy": "https://www.financeads.com/datenschutz/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"js.financeads.net",
+					"financeads.net/tc.php"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"webgains": {
+			"name": "Webgains",
+			"provider": "Webgains Limited, 1st Floor South, The Quorum, Bristol BS1 3AE, United Kingdom",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über Webgains zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via Webgains."
+			},
+			"privacy": "https://www.webgains.com/public/en/privacy/",
+			"cookieDoc": "",
+			"country": "United Kingdom",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"analytics.webgains.io",
+					"track.webgains.com"
+				],
+				"patterns": [
+					"ITCLKQ"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"tradetracker": {
+			"name": "TradeTracker",
+			"provider": "TradeTracker Group B.V., Netherlands",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über TradeTracker zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via TradeTracker."
+			},
+			"privacy": "https://tradetracker.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tm.tradetracker.net",
+					"ts.tradetracker.net"
+				],
+				"patterns": [
+					"_TradeTrackerTagOptions"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"impact": {
+			"name": "impact.com",
+			"provider": "Impact Tech, Inc., USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Affiliate-Tracking: ordnet Verkäufe dem vermittelnden Partner über impact.com zu.",
+				"en": "Affiliate tracking: attributes sales to the referring partner via impact.com."
+			},
+			"privacy": "https://impact.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"utt.impactcdn.com",
+					"d.impactradius-event.com"
+				],
+				"patterns": [
+					"ire\\(\\s*['\"](identify|trackConversion)"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"tidio": {
+			"name": "Tidio",
+			"provider": "Tidio LLC, USA",
+			"category": "preferences",
+			"purpose": {
+				"de": "Live-Chat bzw. Support-Widget von Tidio.",
+				"en": "Live chat / support widget by Tidio."
+			},
+			"privacy": "https://www.tidio.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"code.tidio.co",
+					"widget-v4.tidiochat.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"drift": {
+			"name": "Drift (Salesloft)",
+			"provider": "Salesloft, Inc., USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Live-Chat bzw. Support-Widget von Drift.",
+				"en": "Live chat / support widget by Drift."
+			},
+			"privacy": "https://www.salesloft.com/legal/privacy-notice",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"js.driftt.com",
+					"widget.drift.com"
+				],
+				"patterns": [
+					"drift\\.load\\("
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"smartsupp": {
+			"name": "Smartsupp",
+			"provider": "Smartsupp.com, s.r.o., Czech Republic",
+			"category": "preferences",
+			"purpose": {
+				"de": "Live-Chat bzw. Support-Widget von Smartsupp.",
+				"en": "Live chat / support widget by Smartsupp."
+			},
+			"privacy": "https://www.smartsupp.com/help/privacy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"smartsuppchat.com",
+					"smartsuppcdn.com"
+				],
+				"patterns": [
+					"_smartsupp\\.key"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"olark": {
+			"name": "Olark",
+			"provider": "Habla, Inc., USA",
+			"category": "preferences",
+			"purpose": {
+				"de": "Live-Chat bzw. Support-Widget von Olark.",
+				"en": "Live chat / support widget by Olark."
+			},
+			"privacy": "https://www.olark.com/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"static.olark.com"
+				],
+				"patterns": [
+					"olark\\.identify"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"helpscout": {
+			"name": "Help Scout Beacon",
+			"provider": "Help Scout PBC, USA",
+			"category": "preferences",
+			"purpose": {
+				"de": "Live-Chat bzw. Support-Widget von Help Scout.",
+				"en": "Live chat / support widget by Help Scout."
+			},
+			"privacy": "https://www.helpscout.com/company/legal/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"beacon-v2.helpscout.net"
+				],
+				"patterns": [
+					"Beacon\\(\\s*['\"]init"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"pipedrive": {
+			"name": "Pipedrive (Web-Formulare / LeadBooster)",
+			"provider": "Pipedrive OÜ, Estonia",
+			"category": "preferences",
+			"purpose": {
+				"de": "Kontaktformulare bzw. Chat von Pipedrive; die Eingaben werden an Pipedrive übertragen.",
+				"en": "Contact forms / chat by Pipedrive; the entries are sent to Pipedrive."
+			},
+			"privacy": "https://www.pipedrive.com/en/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"webforms.pipedrive.com",
+					"leadbooster-chat.pipedrive.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"pardot": {
+			"name": "Salesforce Marketing Cloud Account Engagement (Pardot)",
+			"provider": "Salesforce, Inc., USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Marketing-Automatisierung: erkennt Besucher wieder und ordnet Besuche Kontakten im CRM zu.",
+				"en": "Marketing automation: recognises visitors and links visits to contacts in the CRM."
+			},
+			"privacy": "https://www.salesforce.com/company/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"pi.pardot.com",
+					"go.pardot.com",
+					"cdn.pardot.com"
+				],
+				"patterns": [
+					"piAId\\s*="
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"getresponse": {
+			"name": "GetResponse",
+			"provider": "GetResponse S.A., Poland",
+			"category": "marketing",
+			"purpose": {
+				"de": "Anmeldeformulare und Newsletter-Versand mit GetResponse.",
+				"en": "Sign-up forms and newsletter delivery with GetResponse."
+			},
+			"privacy": "https://www.getresponse.com/legal/privacy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"app.getresponse.com/view_webform",
+					"ga.getresponse.com",
+					"app.getresponse.com/view_webform_v2.js"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"kit": {
+			"name": "Kit (ConvertKit)",
+			"provider": "ConvertKit LLC, USA",
+			"category": "marketing",
+			"purpose": {
+				"de": "Anmeldeformulare und Newsletter-Versand mit Kit.",
+				"en": "Sign-up forms and newsletter delivery with Kit."
+			},
+			"privacy": "https://kit.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"f.convertkit.com",
+					"ck.page"
+				],
+				"patterns": [
+					"data-uid=[\"'][a-f0-9]{10}[\"'][^>]*data-format"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"mailjet": {
+			"name": "Mailjet",
+			"provider": "Mailjet SAS, France",
+			"category": "marketing",
+			"purpose": {
+				"de": "Anmeldeformulare und Newsletter-Versand mit Mailjet.",
+				"en": "Sign-up forms and newsletter delivery with Mailjet."
+			},
+			"privacy": "https://www.mailjet.com/legal/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"app.mailjet.com/widget",
+					"app.mailjet.com/statics/js/widget.modal.js"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"vidyard": {
+			"name": "Vidyard",
+			"provider": "Vidyard (Buildscale, Inc.), Canada",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Videos von Vidyard ein. Beim Laden werden Daten (u. a. IP-Adresse) an Vidyard übertragen.",
+				"en": "Embeds Videos from Vidyard. Loading it transfers data (e.g. the IP address) to Vidyard."
+			},
+			"privacy": "https://www.vidyard.com/privacy/",
+			"cookieDoc": "",
+			"country": "Canada",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"play.vidyard.com",
+					"embed.vidyard.com"
+				],
+				"patterns": [
+					"vidyard-player-embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"play.vidyard.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"loom": {
+			"name": "Loom",
+			"provider": "Loom, Inc., USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Videos von Loom ein. Beim Laden werden Daten (u. a. IP-Adresse) an Loom übertragen.",
+				"en": "Embeds Videos from Loom. Loading it transfers data (e.g. the IP address) to Loom."
+			},
+			"privacy": "https://www.loom.com/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"loom.com/embed"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"loom.com/embed"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"jwplayer": {
+			"name": "JW Player",
+			"provider": "Longtail Ad Solutions, Inc., USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Videos von JW Player ein. Beim Laden werden Daten (u. a. IP-Adresse) an JW Player übertragen.",
+				"en": "Embeds Videos from JW Player. Loading it transfers data (e.g. the IP address) to JW Player."
+			},
+			"privacy": "https://jwplayer.com/legal/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cdn.jwplayer.com",
+					"content.jwplatform.com",
+					"ssl.p.jwpcdn.com"
+				],
+				"patterns": [
+					"jwplayer\\(\\s*['\"]"
+				]
+			},
+			"block": {
+				"iframes": [
+					"cdn.jwplayer.com/players"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"brightcove": {
+			"name": "Brightcove",
+			"provider": "Brightcove Inc., USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Videos von Brightcove ein. Beim Laden werden Daten (u. a. IP-Adresse) an Brightcove übertragen.",
+				"en": "Embeds Videos from Brightcove. Loading it transfers data (e.g. the IP address) to Brightcove."
+			},
+			"privacy": "https://www.brightcove.com/en/legal/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"players.brightcove.net"
+				],
+				"patterns": [
+					"data-video-id=[\"'][^\"']+[\"'][^>]*data-account"
+				]
+			},
+			"block": {
+				"iframes": [
+					"players.brightcove.net"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"bandcamp": {
+			"name": "Bandcamp",
+			"provider": "Bandcamp Ventures LLC, USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet den Musik-Player von Bandcamp ein. Beim Laden werden Daten (u. a. IP-Adresse) an Bandcamp übertragen.",
+				"en": "Embeds den Musik-Player from Bandcamp. Loading it transfers data (e.g. the IP address) to Bandcamp."
+			},
+			"privacy": "https://bandcamp.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"bandcamp.com/EmbeddedPlayer"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"bandcamp.com/EmbeddedPlayer"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"threads_embed": {
+			"name": "Threads (Einbettungen)",
+			"provider": "Meta Platforms Ireland Limited, Ireland",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Beiträge von Meta (Threads) ein. Beim Laden werden Daten (u. a. IP-Adresse) an Meta (Threads) übertragen.",
+				"en": "Embeds Beiträge from Meta (Threads). Loading it transfers data (e.g. the IP address) to Meta (Threads)."
+			},
+			"privacy": "https://help.instagram.com/515230437301944",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"threads.net/embed.js",
+					"threads.com/embed.js"
+				],
+				"patterns": [
+					"class=[\"'][^\"']*text-post-media"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"bluesky_embed": {
+			"name": "Bluesky (Einbettungen)",
+			"provider": "Bluesky Social, PBC, USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Beiträge von Bluesky ein. Beim Laden werden Daten (u. a. IP-Adresse) an Bluesky übertragen.",
+				"en": "Embeds Beiträge from Bluesky. Loading it transfers data (e.g. the IP address) to Bluesky."
+			},
+			"privacy": "https://bsky.social/about/support/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"embed.bsky.app"
+				],
+				"patterns": [
+					"class=[\"'][^\"']*bluesky-embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"embed.bsky.app"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"flickr": {
+			"name": "Flickr (Einbettungen)",
+			"provider": "Flickr, Inc., USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Fotos und Alben von Flickr ein. Beim Laden werden Daten (u. a. IP-Adresse) an Flickr übertragen.",
+				"en": "Embeds Fotos und Alben from Flickr. Loading it transfers data (e.g. the IP address) to Flickr."
+			},
+			"privacy": "https://www.flickr.com/help/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"embedr.flickr.com",
+					"widgets.flickr.com"
+				],
+				"patterns": [
+					"data-flickr-embed"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"gdocs": {
+			"name": "Google Docs / Präsentationen / Tabellen / Drive",
+			"provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Dokumente, Präsentationen, Tabellen und Dateien von Google ein. Beim Laden werden Daten (u. a. IP-Adresse) an Google übertragen.",
+				"en": "Embeds Dokumente, Präsentationen, Tabellen und Dateien from Google. Loading it transfers data (e.g. the IP address) to Google."
+			},
+			"privacy": "https://policies.google.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"docs.google.com/document",
+					"docs.google.com/presentation",
+					"docs.google.com/spreadsheets",
+					"drive.google.com/file"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"docs.google.com/document",
+					"docs.google.com/presentation",
+					"docs.google.com/spreadsheets",
+					"drive.google.com/file"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"ms_forms": {
+			"name": "Microsoft Forms",
+			"provider": "Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Formulare bzw. Umfragen von Microsoft; die Eingaben werden an Microsoft übertragen.",
+				"en": "Forms / surveys by Microsoft; the entries are sent to Microsoft."
+			},
+			"privacy": "https://privacy.microsoft.com/privacystatement",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"forms.office.com",
+					"forms.microsoft.com"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"forms.office.com",
+					"forms.microsoft.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"bing_maps": {
+			"name": "Bing Maps",
+			"provider": "Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Karten von Microsoft (Bing Maps) ein. Beim Laden werden Daten (u. a. IP-Adresse) an Microsoft (Bing Maps) übertragen.",
+				"en": "Embeds Karten from Microsoft (Bing Maps). Loading it transfers data (e.g. the IP address) to Microsoft (Bing Maps)."
+			},
+			"privacy": "https://privacy.microsoft.com/privacystatement",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"bing.com/maps/embed",
+					"bing.com/api/maps/mapcontrol"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"bing.com/maps/embed"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"here_maps": {
+			"name": "HERE Maps",
+			"provider": "HERE Global B.V., Netherlands",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Karten von HERE ein. Beim Laden werden Daten (u. a. IP-Adresse) an HERE übertragen.",
+				"en": "Embeds Karten from HERE. Loading it transfers data (e.g. the IP address) to HERE."
+			},
+			"privacy": "https://legal.here.com/en-gb/privacy/policy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"js.api.here.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"komoot": {
+			"name": "komoot",
+			"provider": "komoot GmbH, Germany",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Touren und Karten von komoot ein. Beim Laden werden Daten (u. a. IP-Adresse) an komoot übertragen.",
+				"en": "Embeds Touren und Karten from komoot. Loading it transfers data (e.g. the IP address) to komoot."
+			},
+			"privacy": "https://www.komoot.com/privacy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [],
+				"patterns": [
+					"komoot\\.(com|de)/[^\"']*tour/\\d+/embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"komoot.com",
+					"komoot.de"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"matterport": {
+			"name": "Matterport (3D-Rundgänge)",
+			"provider": "Matterport, Inc., USA",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet 3D-Rundgänge von Matterport ein. Beim Laden werden Daten (u. a. IP-Adresse) an Matterport übertragen.",
+				"en": "Embeds 3D-Rundgänge from Matterport. Loading it transfers data (e.g. the IP address) to Matterport."
+			},
+			"privacy": "https://matterport.com/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"my.matterport.com/show"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"my.matterport.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"sketchfab": {
+			"name": "Sketchfab (3D-Modelle)",
+			"provider": "Sketchfab SAS, France",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet 3D-Modelle von Sketchfab ein. Beim Laden werden Daten (u. a. IP-Adresse) an Sketchfab übertragen.",
+				"en": "Embeds 3D-Modelle from Sketchfab. Loading it transfers data (e.g. the IP address) to Sketchfab."
+			},
+			"privacy": "https://sketchfab.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [],
+				"patterns": [
+					"sketchfab\\.com/models/[^\"']+/embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"sketchfab.com/models"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"calameo": {
+			"name": "Calaméo",
+			"provider": "Calaméo SAS, France",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet digitale Publikationen von Calaméo ein. Beim Laden werden Daten (u. a. IP-Adresse) an Calaméo übertragen.",
+				"en": "Embeds digitale Publikationen from Calaméo. Loading it transfers data (e.g. the IP address) to Calaméo."
+			},
+			"privacy": "https://www.calameo.com/privacy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"v.calameo.com"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"v.calameo.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"yumpu": {
+			"name": "Yumpu",
+			"provider": "i-Magazine AG, Switzerland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet digitale Publikationen von Yumpu ein. Beim Laden werden Daten (u. a. IP-Adresse) an Yumpu übertragen.",
+				"en": "Embeds digitale Publikationen from Yumpu. Loading it transfers data (e.g. the IP address) to Yumpu."
+			},
+			"privacy": "https://www.yumpu.com/de/info/privacy_policy",
+			"cookieDoc": "",
+			"country": "Switzerland",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"yumpu.com/de/embed",
+					"yumpu.com/en/embed",
+					"yumpu.com/xx/embed"
+				],
+				"patterns": [
+					"yumpu\\.com/[a-z]{2}/embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"yumpu.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"slideshare": {
+			"name": "SlideShare",
+			"provider": "Scribd, Inc., USA",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Präsentationen von SlideShare ein. Beim Laden werden Daten (u. a. IP-Adresse) an SlideShare übertragen.",
+				"en": "Embeds Präsentationen from SlideShare. Loading it transfers data (e.g. the IP address) to SlideShare."
+			},
+			"privacy": "https://support.scribd.com/hc/en-us/articles/210129366-Privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"slideshare.net/slideshow/embed_code"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"slideshare.net/slideshow/embed_code"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"canva": {
+			"name": "Canva (Einbettungen)",
+			"provider": "Canva Pty Ltd, Australia",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Designs und Präsentationen von Canva ein. Beim Laden werden Daten (u. a. IP-Adresse) an Canva übertragen.",
+				"en": "Embeds Designs und Präsentationen from Canva. Loading it transfers data (e.g. the IP address) to Canva."
+			},
+			"privacy": "https://www.canva.com/policies/privacy-policy/",
+			"cookieDoc": "",
+			"country": "Australia",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [],
+				"patterns": [
+					"canva\\.com/design/[^\"']+/view\\?embed"
+				]
+			},
+			"block": {
+				"iframes": [
+					"canva.com/design"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"codepen": {
+			"name": "CodePen",
+			"provider": "CodePen, Inc., USA",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Code-Beispiele von CodePen ein. Beim Laden werden Daten (u. a. IP-Adresse) an CodePen übertragen.",
+				"en": "Embeds Code-Beispiele from CodePen. Loading it transfers data (e.g. the IP address) to CodePen."
+			},
+			"privacy": "https://blog.codepen.io/documentation/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cpwebassets.codepen.io",
+					"codepen.io/assets/embed"
+				],
+				"patterns": [
+					"class=[\"'][^\"']*codepen"
+				]
+			},
+			"block": {
+				"iframes": [
+					"codepen.io"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"github_gist": {
+			"name": "GitHub Gist",
+			"provider": "GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Netherlands",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Bindet Code-Ausschnitte von GitHub ein. Beim Laden werden Daten (u. a. IP-Adresse) an GitHub übertragen.",
+				"en": "Embeds Code-Ausschnitte from GitHub. Loading it transfers data (e.g. the IP address) to GitHub."
+			},
+			"privacy": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"gist.github.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"acuity": {
+			"name": "Acuity Scheduling",
+			"provider": "Squarespace Ireland Limited, Le Pole House, Ship Street Great, Dublin 8, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über Acuity Scheduling.",
+				"en": "Online appointment booking / reservation via Acuity Scheduling."
+			},
+			"privacy": "https://www.squarespace.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"embed.acuityscheduling.com"
+				],
+				"patterns": [
+					"acuityscheduling\\.com/schedule\\.php"
+				]
+			},
+			"block": {
+				"iframes": [
+					"acuityscheduling.com"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"simplybook": {
+			"name": "SimplyBook.me",
+			"provider": "SimplyBook.me Ltd, Cyprus",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über SimplyBook.me.",
+				"en": "Online appointment booking / reservation via SimplyBook.me."
+			},
+			"privacy": "https://simplybook.me/en/privacy-policy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"widget.simplybook.me",
+					"simplybook.me/v2/widget"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"doctolib": {
+			"name": "Doctolib",
+			"provider": "Doctolib GmbH, Friedrichstraße 111, 10117 Berlin, Germany",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über Doctolib.",
+				"en": "Online appointment booking / reservation via Doctolib."
+			},
+			"privacy": "https://www.doctolib.de/privacy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [],
+				"patterns": [
+					"doctolib\\.de/[^\"']*(external_booking|booking)"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"opentable": {
+			"name": "OpenTable",
+			"provider": "OpenTable, Inc., USA",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über OpenTable.",
+				"en": "Online appointment booking / reservation via OpenTable."
+			},
+			"privacy": "https://www.opentable.com/legal/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"opentable.com/widget",
+					"opentable.de/widget"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"quandoo": {
+			"name": "Quandoo",
+			"provider": "Quandoo GmbH, Germany",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über Quandoo.",
+				"en": "Online appointment booking / reservation via Quandoo."
+			},
+			"privacy": "https://www.quandoo.de/datenschutz",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"booking-widget.quandoo.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"resmio": {
+			"name": "resmio",
+			"provider": "resmio GmbH, Katzwanger Straße 150, 90461 Nürnberg, Germany",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Online-Terminbuchung bzw. Reservierung über resmio.",
+				"en": "Online appointment booking / reservation via resmio."
+			},
+			"privacy": "https://www.resmio.com/datenschutz/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"static.resmio.com",
+					"app.resmio.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"surveymonkey": {
+			"name": "SurveyMonkey",
+			"provider": "SurveyMonkey Europe UC, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Formulare bzw. Umfragen von SurveyMonkey; die Eingaben werden an SurveyMonkey übertragen.",
+				"en": "Forms / surveys by SurveyMonkey; the entries are sent to SurveyMonkey."
+			},
+			"privacy": "https://www.surveymonkey.com/mp/legal/privacy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"widget.surveymonkey.com",
+					"surveymonkey.com/r/"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"tally": {
+			"name": "Tally",
+			"provider": "Tally BV, Belgium",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Formulare bzw. Umfragen von Tally; die Eingaben werden an Tally übertragen.",
+				"en": "Forms / surveys by Tally; the entries are sent to Tally."
+			},
+			"privacy": "https://tally.so/help/privacy-policy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"tally.so/embed",
+					"tally.so/widgets/embed.js"
+				],
+				"patterns": []
+			},
+			"block": {
+				"iframes": [
+					"tally.so/embed"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"yotpo": {
+			"name": "Yotpo",
+			"provider": "Yotpo Ltd., Israel",
+			"category": "marketing",
+			"purpose": {
+				"de": "Bewertungs- bzw. Gütesiegel-Widget von Yotpo.",
+				"en": "Review / trust badge widget by Yotpo."
+			},
+			"privacy": "https://www.yotpo.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "Israel",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"staticw2.yotpo.com",
+					"cdn-widgetsrepository.yotpo.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"trustindex": {
+			"name": "Trustindex",
+			"provider": "Trustindex.io Kft., Hungary",
+			"category": "marketing",
+			"purpose": {
+				"de": "Bewertungs- bzw. Gütesiegel-Widget von Trustindex.",
+				"en": "Review / trust badge widget by Trustindex."
+			},
+			"privacy": "https://www.trustindex.io/privacy-policy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cdn.trustindex.io"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"elfsight": {
+			"name": "Elfsight Widgets",
+			"provider": "Elfsight, LLC, USA",
+			"category": "marketing",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Widgets von Elfsight (z. B. Bewertungen, Social-Feeds); lädt Skript und Inhalte vom Server des Anbieters.",
+				"en": "Widgets by Elfsight (e.g. reviews, social feeds); loads script and content from the provider's server."
+			},
+			"privacy": "https://elfsight.com/privacy-policy/",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"static.elfsight.com",
+					"apps.elfsight.com",
+					"elfsightcdn.com"
+				],
+				"patterns": [
+					"class=[\"'][^\"']*elfsight-app-"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"unzer": {
+			"name": "Unzer",
+			"provider": "Unzer GmbH, Vangerowstraße 18, 69115 Heidelberg, Germany",
+			"category": "necessary",
+			"purpose": {
+				"de": "Zahlungsabwicklung mit Unzer einschließlich Betrugsprävention.",
+				"en": "Payment processing with Unzer including fraud prevention."
+			},
+			"privacy": "https://www.unzer.com/de/datenschutz/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"static.unzer.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"adyen": {
+			"name": "Adyen",
+			"provider": "Adyen N.V., Simon Carmiggeltstraat 6-50, 1011 DJ Amsterdam, Netherlands",
+			"category": "necessary",
+			"purpose": {
+				"de": "Zahlungsabwicklung mit Adyen einschließlich Betrugsprävention.",
+				"en": "Payment processing with Adyen including fraud prevention."
+			},
+			"privacy": "https://www.adyen.com/policies-and-disclaimer/privacy-policy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"checkoutshopper-live.adyen.com",
+					"checkoutshopper-test.adyen.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"payone": {
+			"name": "PAYONE",
+			"provider": "PAYONE GmbH, Lyoner Straße 9, 60528 Frankfurt am Main, Germany",
+			"category": "necessary",
+			"purpose": {
+				"de": "Zahlungsabwicklung mit PAYONE einschließlich Betrugsprävention.",
+				"en": "Payment processing with PAYONE including fraud prevention."
+			},
+			"privacy": "https://www.payone.com/DE-de/datenschutz",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"secure.pay1.de"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"ratepay": {
+			"name": "Ratepay",
+			"provider": "Ratepay GmbH, Germany",
+			"category": "necessary",
+			"purpose": {
+				"de": "Rechnungs- und Ratenkauf über Ratepay einschließlich Geräteerkennung zur Betrugsprävention.",
+				"en": "Invoice and instalment payment via Ratepay including device fingerprinting for fraud prevention."
+			},
+			"privacy": "https://www.ratepay.com/legal-payment-dataprivacy/",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"d.ratepay.com"
+				],
+				"patterns": [
+					"di\\s*=\\s*\\{[^}]*t\\s*:\\s*['\"][^'\"]+['\"][^}]*v\\s*:"
+				]
+			},
+			"checked": "2026-12-06"
+		},
+		"google_pay": {
+			"name": "Google Pay",
+			"provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
+			"category": "necessary",
+			"purpose": {
+				"de": "Zahlungsabwicklung mit Google Pay einschließlich Betrugsprävention.",
+				"en": "Payment processing with Google Pay including fraud prevention."
+			},
+			"privacy": "https://payments.google.com/payments/apis-secure/u/0/get_legal_document?ldo=0&ldt=privacynotice",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"pay.google.com/gp/p/js/pay.js"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"bunny_fonts": {
+			"name": "Bunny Fonts",
+			"provider": "BunnyWay d.o.o., Dunajska cesta 165, 1000 Ljubljana, Slovenia",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Lädt Schriftarten vom Server von Bunny Fonts; dabei wird die IP-Adresse an Bunny Fonts übertragen.",
+				"en": "Loads Schriftarten from Bunny Fonts's servers, which transfers the IP address to Bunny Fonts."
+			},
+			"privacy": "https://bunny.net/privacy",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Self-hosting the fonts avoids any transfer. Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"fonts.bunny.net"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"monotype_fonts": {
+			"name": "Monotype Fonts (fonts.com)",
+			"provider": "Monotype Imaging Inc., USA",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Lädt Schriftarten vom Server von Monotype; dabei wird die IP-Adresse an Monotype übertragen.",
+				"en": "Loads Schriftarten from Monotype's servers, which transfers the IP address to Monotype."
+			},
+			"privacy": "https://www.monotype.com/legal/privacy-policy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": true,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"fast.fonts.net"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"google_libs": {
+			"name": "Google Hosted Libraries",
+			"provider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland",
+			"category": "preferences",
+			"wpCategory": "external_media",
+			"purpose": {
+				"de": "Lädt JavaScript-Bibliotheken (z. B. jQuery) vom Server von Google; dabei wird die IP-Adresse an Google übertragen.",
+				"en": "Loads JavaScript-Bibliotheken (z. B. jQuery) from Google's servers, which transfers the IP address to Google."
+			},
+			"privacy": "https://policies.google.com/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"ajax.googleapis.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"userway": {
+			"name": "UserWay",
+			"provider": "UserWay Inc., USA",
+			"category": "preferences",
+			"purpose": {
+				"de": "Barrierefreiheits-Werkzeugleiste von UserWay (lädt Skript und Einstellungen vom Server des Anbieters).",
+				"en": "Accessibility toolbar by UserWay (loads script and settings from the provider's server)."
+			},
+			"privacy": "https://userway.org/privacy",
+			"cookieDoc": "",
+			"country": "USA",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cdn.userway.org"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"eye_able": {
+			"name": "Eye-Able",
+			"provider": "Web Inclusion GmbH, Germany",
+			"category": "preferences",
+			"purpose": {
+				"de": "Barrierefreiheits-Werkzeugleiste von Eye-Able (lädt Skript und Einstellungen vom Server des Anbieters).",
+				"en": "Accessibility toolbar by Eye-Able (loads script and settings from the provider's server)."
+			},
+			"privacy": "https://eye-able.com/datenschutz",
+			"cookieDoc": "",
+			"country": "",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"cdn.eye-able.com",
+					"translate-cdn.eye-able.com"
+				],
+				"patterns": []
+			},
+			"checked": "2026-12-06"
+		},
+		"accessibe": {
+			"name": "accessiBe",
+			"provider": "accessiBe Ltd., Israel",
+			"category": "preferences",
+			"purpose": {
+				"de": "Barrierefreiheits-Werkzeugleiste von accessiBe (lädt Skript und Einstellungen vom Server des Anbieters).",
+				"en": "Accessibility toolbar by accessiBe (loads script and settings from the provider's server)."
+			},
+			"privacy": "https://accessibe.com/privacy-policy",
+			"cookieDoc": "",
+			"country": "Israel",
+			"dpf": false,
+			"cookies": [],
+			"notes": "Cookie names and durations are not listed here because the provider's documentation could not be verified; see the provider's privacy policy.",
+			"detect": {
+				"hosts": [
+					"acsbapp.com",
+					"acsbap.com"
+				],
+				"patterns": [
+					"acsbJS\\.init"
+				]
+			},
+			"checked": "2026-12-06"
 		}
 	},
 	"unverified": [

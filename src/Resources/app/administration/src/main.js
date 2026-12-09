@@ -50,7 +50,9 @@
               ok: 'Hash-Kette intakt: %n Einträge geprüft.',
               okShort:
                   ' Die ältesten Einträge wurden nach der Aufbewahrungsfrist gelöscht (Kette beginnt später).',
-              broken: 'Hash-Kette unterbrochen bei Eintrag %id – dieser oder ein vorheriger Eintrag wurde geändert, eingefügt oder gelöscht.',
+              broken: 'Hash-Kette unterbrochen (Stellen: %c) bei Eintrag %id – dort oder davor wurde ein Eintrag geändert, eingefügt oder gelöscht.',
+              dropped:
+                  '%n Entscheidungen der letzten 7 Tage wurden nicht protokolliert (mehr als 120 je Stunde von derselben Adresse). Läuft der Shop hinter einem Proxy oder CDN, muss dessen Adresse in TRUSTED_PROXIES stehen.',
               error: 'Die Daten konnten nicht geladen werden.',
               settings: 'Einstellungen',
               ucTitle: 'Nicht zugeordnete Cookies',
@@ -105,7 +107,9 @@
               ok: 'Hash chain intact: %n entries checked.',
               okShort:
                   ' The oldest entries were deleted after the retention period (chain starts later).',
-              broken: 'Hash chain broken at entry %id – this or an earlier entry was changed, inserted or deleted.',
+              broken: 'Hash chain broken (places: %c) at entry %id – there or before it an entry was changed, inserted or deleted.',
+              dropped:
+                  '%n decisions of the last 7 days were not logged (more than 120 per hour from the same address). If the shop runs behind a proxy or CDN, its address must be in TRUSTED_PROXIES.',
               error: 'The data could not be loaded.',
               settings: 'Settings',
               ucTitle: 'Unclassified cookies',
@@ -263,6 +267,7 @@
             '<div v-for="p in periods" :key="p.k" style="background:#fff;border:1px solid #d1d9e0;border-radius:6px;padding:12px 16px;min-width:240px">' +
             '<strong>{{ p.label }}</strong><div style="margin-top:6px">' +
             '<span v-for="a in actions" :key="a" style="margin-right:12px">{{ T[a] }}: <b>{{ stats[p.k] ? stats[p.k][a] : 0 }}</b></span></div></div></div>' +
+            '<p v-if="dropped" class="mig-cs-dropped" style="margin:0 0 16px;padding:10px 14px;border-radius:6px;background:#fff4e0;max-width:900px">{{ T.dropped.replace(\'%n\', dropped) }}</p>' +
             '<form @submit.prevent="apply" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">' +
             '<label>{{ T.since }}<br><input type="date" v-model="f.since" style="height:36px"></label>' +
             '<label>{{ T.action }}<br><select v-model="f.action" style="height:36px"><option value="">{{ T.any }}</option>' +
@@ -317,6 +322,7 @@
                 page: 1,
                 limit: 50,
                 stats: {},
+                dropped: 0,
                 loading: false,
                 error: '',
                 chainText: '',
@@ -400,12 +406,23 @@
                         this.total = d.total || 0;
                         this.limit = d.limit || 50;
                         this.stats = d.stats || {};
+                        this.dropped = d.dropped || 0;
                         if (d.chain) {
                             this.chainOk = !!d.chain.ok;
                             this.chainText = d.chain.ok
                                 ? T.ok.replace('%n', d.chain.checked) +
                                   (d.chain.shortened ? T.okShort : '')
-                                : T.broken.replace('%id', d.chain.breakId);
+                                : T.broken
+                                      .replace('%c', d.chain.breakCount)
+                                      .replace(
+                                          '%id',
+                                          d.chain.breaks
+                                              .slice(0, 10)
+                                              .join(', ') +
+                                              (d.chain.breakCount > 10
+                                                  ? ' …'
+                                                  : '')
+                                      );
                         }
                     })
                     .catch(() => {
@@ -510,11 +527,12 @@
               channel: 'Verkaufskanal',
               scanTitle: 'Website-Prüfung',
               scanIntro:
-                  'Ruft bis zu 40 Seiten dieses Verkaufskanals ab (Startseite, Kategorien, Landingpages, einige Artikel) und sucht nach Diensten aus dem Katalog und anderen fremden Servern. Nur Seiten der eigenen Domains; der Shop liefert sie dafür ohne Banner und ohne Platzhalter aus.',
+                  'Ruft den ganzen Verkaufskanal ab – Startseite je Domain, Landingpages, Footer- und Service-Seiten, alle aktiven Kategorien, dann alle aktiven Artikel (höchstens %m Seiten) – und sucht nach Diensten aus dem Katalog und anderen fremden Servern. Große Shops brauchen einige Minuten; lass diese Seite dabei geöffnet (oder nutze bin/console mignuti-consent:scan). Nur Seiten der eigenen Domains; der Shop liefert sie dafür ohne Banner und ohne Platzhalter aus.',
               start: 'Prüfung starten',
               again: 'Erneut prüfen',
-              running: 'Prüfung läuft: %p von %t Seiten …',
-              done: 'Geprüft: %s Seiten, %f nicht erreichbar.',
+              running:
+                  'Prüfung läuft: %p von %t Seiten geprüft · bisher %n Dienste gefunden …',
+              done: 'Geprüft: %s Seiten, %f nicht erreichbar · %n Dienste gefunden.',
               noDomain:
                   'Für diesen Verkaufskanal ist keine Domain eingerichtet.',
               found: 'Gefundene Dienste',
@@ -568,11 +586,12 @@
               channel: 'Sales channel',
               scanTitle: 'Site scan',
               scanIntro:
-                  'Fetches up to 40 pages of this sales channel (home page, categories, landing pages, some products) and looks for catalog services and other third-party servers. Only pages of the own domains; the shop delivers them without banner and placeholders for this.',
+                  'Fetches the whole sales channel – home page of every domain, landing pages, footer and service pages, all active categories, then all active products (at most %m pages) – and looks for catalog services and other third-party servers. Large shops take a few minutes; keep this page open meanwhile (or use bin/console mignuti-consent:scan). Only pages of the own domains; the shop delivers them without banner and placeholders for this.',
               start: 'Start scan',
               again: 'Scan again',
-              running: 'Scanning: %p of %t pages …',
-              done: 'Scanned: %s pages, %f not reachable.',
+              running:
+                  'Scanning: %p of %t pages scanned · %n services found so far …',
+              done: 'Scanned: %s pages, %f not reachable · %n services found.',
               noDomain: 'This sales channel has no domain.',
               found: 'Services found',
               service: 'Service',
@@ -617,6 +636,9 @@
               marketing: 'Marketing',
               pick: 'Add',
           };
+    var num = function (n) {
+        return Number(n || 0).toLocaleString(de ? 'de-DE' : 'en-GB');
+    };
     var TD = 'padding:6px 8px;border-bottom:1px solid #eef1f4';
     var TDW = TD + ';word-break:break-all';
     var TH = 'text-align:left;padding:8px;border-bottom:2px solid #d1d9e0';
@@ -634,7 +656,7 @@
             '<option v-for="c in channels" :key="c.id" :value="c.id">{{ c.name }} – {{ c.domains[0] }}</option></select></label>' +
             '<p v-if="error" role="alert" style="color:#b00020">{{ error }}</p>' +
             '<h3 id="mig-cs-scan" style="margin:8px 0">{{ S.scanTitle }} <span v-if="locked" :style="BADGE">{{ L.pro }}</span></h3>' +
-            '<p style="margin:0 0 12px;color:#52667a;max-width:900px">{{ S.scanIntro }}</p>' +
+            '<p style="margin:0 0 12px;color:#52667a;max-width:900px">{{ intro }}</p>' +
             '<p v-if="locked" style="margin:0 0 12px;color:#52667a">{{ L.needsPro }}</p>' +
             '<button type="button" class="sw-button" :style="locked ? LOCKED : BTN" :disabled="busy || !channel || locked" @click="startScan">{{ scan.status === \'done\' ? S.again : S.start }}</button>' +
             '<p role="status" style="margin:12px 0">{{ progress }}</p>' +
@@ -718,20 +740,28 @@
                 }
                 return out;
             },
+            intro: function () {
+                return S.scanIntro.replace(
+                    '%m',
+                    num(this.scan.maxPages || 1000)
+                );
+            },
             progress: function () {
                 var s = this.scan;
                 if (s.status === 'running') {
                     return S.running
-                        .replace('%p', s.pos)
-                        .replace('%t', s.total);
+                        .replace('%p', num(s.pos))
+                        .replace('%t', num(s.total))
+                        .replace('%n', num(s.found));
                 }
                 if (s.status === 'done' && s.error === 'domain') {
                     return S.noDomain;
                 }
                 if (s.status === 'done') {
                     return S.done
-                        .replace('%s', s.scanned)
-                        .replace('%f', s.failed);
+                        .replace('%s', num(s.scanned))
+                        .replace('%f', num(s.failed))
+                        .replace('%n', num(s.found));
                 }
                 return '';
             },
@@ -934,7 +964,7 @@
             });
             var B = {
                 name: 'Mignuti Consent',
-                version: '1.1.0',
+                version: '1.2.0',
                 home: base + (en ? '/' : '/de/') + '?' + utm,
                 docs: PAGES_LIVE
                     ? base +

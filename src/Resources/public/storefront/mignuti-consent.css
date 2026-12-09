@@ -24,7 +24,8 @@
 .mig-consent-fab[hidden],
 [data-mc-id][hidden],
 [data-mc-idbox][hidden],
-.mig-consent-panel[hidden] {
+.mig-consent-panel[hidden],
+.mig-consent-btn[hidden] {
 	display: none !important;
 }
 
@@ -263,6 +264,59 @@
 	cursor: pointer;
 }
 
+/* 1.1.2 product mark next to the close button (setting poweredBy): muted text colour of the scheme (contrast
+   corrected like all --mc-* colours), glyph in currentColor; only the glyph on narrow screens. Absolute like the
+   close button – the title keeps room for both, nothing moves. */
+.mig-consent-brand {
+	position: absolute;
+	top: 0.4rem;
+	right: calc(0.4rem + 44px);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	color: var(--mc-muted, #55605c);
+	text-decoration: none;
+	border-radius: var(--mc-radius, 6px);
+}
+
+.mig-consent-brand:hover {
+	color: inherit;
+}
+
+.mig-consent-brand:hover .mig-consent-brand__name {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.mig-consent-brand:focus-visible {
+	outline: 3px solid var(--mc-accent-text, #0f6b5c);
+	outline-offset: -3px;
+}
+
+.mig-consent-brand__icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.mig-consent-brand ~ .mig-consent-modal__title {
+	margin-right: 11.5rem;
+}
+
+.mig-consent-pb {
+	margin: 0 0 1rem;
+	font-size: 0.8rem;
+	color: var(--mc-muted, #55605c);
+}
+
 .mig-consent-options {
 	min-width: 0;
 	margin: 1rem 0;
@@ -305,6 +359,11 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 0.5rem;
+}
+
+/* 1.1.3 (rejectInDialog = details): two buttons outside the tab "Details"; on phones one column as before. */
+.mig-consent-modal__actions--2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .mig-consent-modal__meta {
@@ -481,6 +540,23 @@
 @media (max-width: 480px) {
 	.mig-consent-dl {
 		grid-template-columns: 1fr;
+	}
+
+	.mig-consent-brand {
+		padding: 0;
+	}
+
+	.mig-consent-brand__name {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+
+	.mig-consent-brand ~ .mig-consent-modal__title {
+		margin-right: 5.5rem;
 	}
 }
 

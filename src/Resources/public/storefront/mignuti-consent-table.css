@@ -14,6 +14,9 @@
 .mig-consent-table__cookies li{margin:0 0 .25em}
 .mig-consent-table__actions{margin:0 0 1.5em}
 .mig-consent-table__text p{margin:0 0 1em;overflow-wrap:break-word}
+/* 1.1.2 line "last checked on … by Mignuti Consent" (setting poweredBy); body text colour, theme link style */
+.mig-consent-table__pb{margin:0 0 1.5em;font-size:.875em}
+.mig-consent-table__sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* WORD-153: break-word (not anywhere) keeps whole words as the column minimum, so auto table layout never splits
    "Datenschutzerklärung" into "Datenschutz-erklä-rung"; hyphens:manual overrides themes with hyphens:auto. */
 .mig-consent-table__table th,.mig-consent-table__table td{overflow-wrap:break-word;word-break:normal;-webkit-hyphens:manual;hyphens:manual}

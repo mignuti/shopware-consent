@@ -14,6 +14,7 @@ use Mignuti\Consent\License\License;
 use Mignuti\Consent\Log\LogRepository;
 use Mignuti\Consent\Log\UnclassifiedRepository;
 use Mignuti\Consent\Storefront\Catalog;
+use Mignuti\Consent\Support\StateStore;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,6 +37,7 @@ final class AdminLogController
         private readonly UnclassifiedRepository $unclassified,
         private readonly Catalog $catalog,
         private readonly License $license,
+        private readonly StateStore $store,
     ) {
     }
 
@@ -53,6 +55,7 @@ final class AdminLogController
                 'd30' => $this->log->stats(\time() - 30 * 86400),
                 'all' => $this->log->stats(0),
             ],
+            'dropped' => ConsentController::dropped($this->store),
         ];
         if ($request->query->getBoolean('verify')) {
             $out['chain'] = $this->log->verifyChain();

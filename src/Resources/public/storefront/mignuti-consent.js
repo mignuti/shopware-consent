@@ -45,7 +45,12 @@
 
 	function readState() {
 		var m = d.cookie.match(/(?:^|; )mignuti_consent=([^;]*)/);
-		var p = m ? decodeURIComponent(m[1]).split('|') : [];
+		var p = [];
+		try {
+			p = m ? decodeURIComponent(m[1]).split('|') : [];
+		} catch (e) {
+			p = []; // malformed cookie (e.g. "%E0"): treated as undecided
+		}
 		if (p[0] !== VERSION || !/^[01]{3}$/.test(p[2] || '') || !/^[a-f0-9]{32}$/.test(p[1] || '')) {
 			return { decided: false, id: '', b: '000', t: 0 };
 		}
@@ -74,7 +79,58 @@
 	}
 
 	var st = readState();
-	var releasedSomething = false;
+	// Categories whose blocked scripts / sources were released on this page (necessary + ignore do not count):
+	// only withdrawing one of these needs a reload.
+	var released = {};
+
+	function cookieValue() {
+		return [VERSION, st.id, st.b, st.t.toString(36)].join('|');
+	}
+
+	function lifetimeDays() {
+		return parseInt(C.d, 10) || 365;
+	}
+
+	function writeCookie(val) {
+		var secure = w.location.protocol === 'https:' ? '; Secure' : '';
+		d.cookie = COOKIE + '=' + val + '; path=/; max-age=' + (lifetimeDays() * 86400) + '; SameSite=Lax' + secure;
+	}
+
+	// <html> classes mig-cd (decided) and mig-cp / mig-cs / mig-cm (category allowed). The head snippet sets them
+	// from the cookie before the body is parsed; its constructed style sheet hides opt-out / opt-in elements by
+	// these classes (no layout shift). Kept in sync here on every change.
+	function flags() {
+		var cl = d.documentElement.classList;
+		if (!cl) {
+			return;
+		}
+		cl.toggle('mig-cd', st.decided);
+		for (var i = 0; i < CATS.length; i++) {
+			cl.toggle('mig-c' + CATS[i].charAt(0), has(CATS[i]));
+		}
+	}
+
+	// Withdrawn after a service of that category already ran on this page: true when a reload is needed.
+	function revokedReleased(before) {
+		for (var i = 0; i < 3; i++) {
+			if (before.charAt(i) === '1' && !has(CATS[i]) && released[CATS[i]]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function markReleased(el) {
+		var list = catsOf(el) || [];
+		if (list.indexOf('ignore') > -1) {
+			return;
+		}
+		for (var i = 0; i < list.length; i++) {
+			if (CATS.indexOf(list[i]) > -1) {
+				released[list[i]] = true;
+			}
+		}
+	}
 
 	function has(cat) {
 		if (cat === 'necessary') {
@@ -86,11 +142,10 @@
 
 	function decide(bits, action, source) {
 		forgetSeen();
-		var before = st.b;
-		var wasDecided = st.decided;
+		var before = st.decided ? st.b : '000';
 		st = { decided: true, id: st.id || newId(), b: mask(bits), t: Date.now() };
-		var secure = w.location.protocol === 'https:' ? '; Secure' : '';
-		d.cookie = COOKIE + '=' + [VERSION, st.id, st.b, st.t.toString(36)].join('|') + '; path=/; max-age=' + ((parseInt(C.d, 10) || 365) * 86400) + '; SameSite=Lax' + secure;
+		writeCookie(cookieValue());
+		flags();
 		consentMode();
 		log(action, source);
 		scan();
@@ -100,16 +155,38 @@
 		fire('CookiebotOnConsentReady');
 		fire(st.b === '000' ? 'CookiebotOnDecline' : 'CookiebotOnAccept');
 		emit();
-		// Withdrawn after a service already ran on this page: reload so it stops (scripts cannot be unloaded).
-		var revoked = false;
-		for (var i = 0; i < 3; i++) {
-			if (before.charAt(i) === '1' && st.b.charAt(i) === '0') {
-				revoked = true;
-			}
-		}
-		if (wasDecided && revoked && releasedSomething) {
+		// Withdrawn after a service of that category ran on this page: reload so it stops (scripts cannot be unloaded).
+		if (revokedReleased(before)) {
 			w.setTimeout(function () { w.location.reload(); }, 300);
 		}
+	}
+
+	// Back/forward cache: the page comes back with the state it had when it was left, the cookie may have changed
+	// on another page meanwhile. Align without a new log entry or ID.
+	function resync() {
+		var now = readState();
+		if (now.decided === st.decided && now.id === st.id && now.b === st.b) {
+			return;
+		}
+		var before = st.decided ? st.b : '000';
+		st = now;
+		flags();
+		if (revokedReleased(before)) {
+			w.location.reload();
+			return;
+		}
+		consentMode();
+		syncCookiebot();
+		apply();
+		closeModal();
+		if (st.decided) {
+			withCss(hideBanner); // floating button only once the stylesheet is there
+			fire('CookiebotOnConsentReady');
+			fire(st.b === '000' ? 'CookiebotOnDecline' : 'CookiebotOnAccept');
+		} else {
+			showBanner();
+		}
+		emit();
 	}
 
 	function bitsAll(v) {
@@ -155,17 +232,32 @@
 
 	// --- Consent log (same origin, no cookies besides the consent cookie) ---
 
+	// ck + ld: the server answers with the same consent cookie as Set-Cookie (Safari/ITP caps cookies written by
+	// document.cookie to 7 days, cookies from an HTTP response keep their lifetime). Without the log no server cookie.
 	function log(action, source) {
 		if (!C.l) {
 			return;
 		}
-		var body = JSON.stringify({ id: st.id, v: VERSION, c: st.b, a: action, s: source, lang: (d.documentElement.lang || '').slice(0, 2).toLowerCase(), p: w.location.pathname });
+		var val = cookieValue();
+		var body = JSON.stringify({ id: st.id, v: VERSION, c: st.b, a: action, s: source, lang: (d.documentElement.lang || '').slice(0, 2).toLowerCase(), p: w.location.pathname, ck: val, ld: lifetimeDays() });
 		try {
+			// fetch (keepalive survives leaving the page) so the response's Set-Cookie is applied; sendBeacon only
+			// where keepalive is unknown (it may not be, and older browsers would cancel a plain fetch on navigation).
+			if (w.fetch && w.Request && 'keepalive' in w.Request.prototype) {
+				w.fetch(C.l, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'text/plain' } })
+					.then(function () {
+						// Two quick decisions: an older answer may arrive last – the current state wins.
+						if (st.decided && cookieValue() !== val) {
+							writeCookie(cookieValue());
+						}
+					}, function () {});
+				return;
+			}
 			if (navigator.sendBeacon && navigator.sendBeacon(C.l, new Blob([body], { type: 'text/plain' }))) {
 				return;
 			}
 			if (w.fetch) {
-				w.fetch(C.l, { method: 'POST', body: body, credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+				w.fetch(C.l, { method: 'POST', body: body, credentials: 'same-origin', headers: { 'Content-Type': 'text/plain' } });
 			}
 		} catch (e) {}
 	}
@@ -629,7 +721,7 @@
 			return;
 		}
 		running = true;
-		releasedSomething = true;
+		list.forEach(markReleased);
 		var i = 0;
 		var next = function () {
 			if (i >= list.length) {
@@ -691,7 +783,7 @@
 				if (v !== null) {
 					el.removeAttribute(SRC_ATTRS[i]);
 					el.setAttribute('src', v);
-					releasedSomething = true;
+					markReleased(el);
 					if (el.tagName === 'SOURCE' && el.parentNode && el.parentNode.load) {
 						el.parentNode.load();
 					}
@@ -700,28 +792,40 @@
 		});
 	}
 
-	function display(el, show) {
-		if (el.__mcD === undefined) {
-			el.__mcD = el.style.display;
-		}
-		if (!show) {
-			el.style.display = 'none';
-			return;
-		}
-		el.style.display = el.__mcD === 'none' ? '' : el.__mcD;
-		if (w.getComputedStyle(el).display === 'none') {
-			el.style.display = 'block';
-		}
-	}
+	// [class, category, true = opt-in] for every prefix; one combined selector for a single query.
+	var OPT = [];
+	OPT_PREFIX.forEach(function (p) {
+		ALL.forEach(function (c) {
+			OPT.push([p + 'optin-' + c, c, true], [p + 'optout-' + c, c, false]);
+		});
+	});
+	var OPT_SEL = OPT.map(function (o) { return '.' + o[0]; }).join(',');
 
 	// .cookieconsent-optin-<cat> visible with consent, .cookieconsent-optout-<cat> without (like Cookiebot).
+	// Writes first, then one round of style reads, then the fix-ups (no read/write interleaving).
 	function toggles() {
-		OPT_PREFIX.forEach(function (p) {
-			ALL.forEach(function (c) {
-				var ok = has(c);
-				qsa('.' + p + 'optin-' + c).forEach(function (el) { display(el, ok); });
-				qsa('.' + p + 'optout-' + c).forEach(function (el) { display(el, !ok); });
-			});
+		var shown = [];
+		qsa(OPT_SEL).forEach(function (el) {
+			var show = true;
+			for (var i = 0; i < OPT.length; i++) {
+				if (el.classList.contains(OPT[i][0]) && has(OPT[i][1]) !== OPT[i][2]) {
+					show = false;
+				}
+			}
+			if (el.__mcD === undefined) {
+				el.__mcD = el.style.display;
+			}
+			if (show) {
+				el.style.display = el.__mcD === 'none' ? '' : el.__mcD;
+				shown.push(el);
+			} else {
+				el.style.display = 'none';
+			}
+		});
+		shown.filter(function (el) {
+			return w.getComputedStyle(el).display === 'none';
+		}).forEach(function (el) {
+			el.style.display = 'block';
 		});
 	}
 
@@ -1064,6 +1168,64 @@
 	var lastFocused = null;
 	var trap = null;
 
+	// 1.1.2 (setting poweredBy): the line "… last checked on <date> by Mignuti Consent" in the tab "Details". Pages
+	// are cached, so the date comes from a small file the site scan rewrites (C.pb, revalidated: 304 when unchanged);
+	// it replaces the text before and after the link. Once per page view, only when the dialog opens.
+	function scanDate(modal) {
+		var p = modal.querySelector('[data-mc-pb]');
+		if (!p || p.__mc || !C.pb || !w.fetch) {
+			return;
+		}
+		p.__mc = 1;
+		w.fetch(C.pb, { cache: 'no-cache', credentials: 'same-origin' })
+			.then(function (r) { return r.ok ? r.json() : null; })
+			.then(function (a) {
+				if (a && typeof a[0] === 'string' && typeof a[1] === 'string' && p.firstChild.nodeType === 3 && p.lastChild.nodeType === 3) {
+					p.firstChild.nodeValue = a[0];
+					p.lastChild.nodeValue = a[1];
+				}
+			}, function () {});
+	}
+
+	// 1.1.3 (setting rejectInDialog = details, only without "Reject" in the banner; markup: the button row carries
+	// data-mc-reject-details): "Reject all" is shown only while the tab "Details" is selected – hidden attribute, so it
+	// is neither in the tab order nor in the accessibility tree – and the row has two columns otherwise. It follows the
+	// hidden attribute of the panel, so every way of switching tabs (click, arrow keys, Home/End) is covered.
+	// "Settings" in the banner opens the dialog in "Details" (like Cookiebot). The floating button, footer links,
+	// #consent-settings, MignutiConsent.open() and Cookiebot.renew() open "Consent" as before: withdraw there by
+	// unticking the categories and saving, or switch to "Details" and reject all.
+	function syncReject() {
+		var row = d.querySelector('[data-mc-reject-details]');
+		var panel = byId('mig-consent-panel-details');
+		if (!row || !panel) {
+			return;
+		}
+		var btn = row.querySelector('[data-mc="reject"]');
+		if (btn) {
+			btn.hidden = panel.hidden;
+		}
+		row.classList.toggle('mig-consent-modal__actions--2', panel.hidden);
+	}
+
+	function initRejectDetails() {
+		var panel = byId('mig-consent-panel-details');
+		if (panel && d.querySelector('[data-mc-reject-details]') && w.MutationObserver) {
+			new MutationObserver(syncReject).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+		}
+	}
+
+	function detailsTab(modal) {
+		qsa('[role="tab"]', modal).forEach(function (t) {
+			var on = t.id === 'mig-consent-tab-details';
+			t.setAttribute('aria-selected', on ? 'true' : 'false');
+			t.tabIndex = on ? 0 : -1;
+			var p = byId(t.getAttribute('aria-controls'));
+			if (p) {
+				p.hidden = !on;
+			}
+		});
+	}
+
 	function openModal(trigger) {
 		var modal = byId('mig-consent-modal');
 		if (!modal || !modal.hidden) {
@@ -1071,9 +1233,17 @@
 		}
 		lastFocused = trigger && trigger.focus ? trigger : d.activeElement;
 		withCss(function () {
+			if (!modal.hidden) {
+				return; // second click before the stylesheet arrived: already opened by the first callback
+			}
 			qsa('input[data-mc-cat]', modal).forEach(function (box) { box.checked = has(box.name); });
 			MX.setId(modal, st.decided ? st.id : '', (T.id || 'ID') + ': ' + st.id + (st.t ? ' (' + new Date(st.t).toLocaleString(d.documentElement.lang || undefined) + ')' : ''));
 			MX.onOpen(modal, C.sv);
+			if (trigger && trigger.getAttribute && trigger.getAttribute('data-mc') === 'settings' && modal.querySelector('[data-mc-reject-details]')) {
+				detailsTab(modal);
+			}
+			syncReject();
+			scanDate(modal);
 			var banner = byId('mig-consent-banner');
 			if (banner) {
 				banner.hidden = true;
@@ -1357,6 +1527,8 @@
 			withCss(function () {});
 		});
 		MX.initTabs(byId('mig-consent-modal'));
+		initRejectDetails();
+		flags();
 		apply();
 		fire('CookiebotOnLoad');
 		if (st.decided) {
@@ -1382,6 +1554,12 @@
 			openModal();
 		}
 	}
+
+	w.addEventListener('pageshow', function (e) {
+		if (e.persisted) {
+			resync();
+		}
+	});
 
 	if (d.readyState === 'loading') {
 		d.addEventListener('DOMContentLoaded', init);

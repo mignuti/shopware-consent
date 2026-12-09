@@ -22,7 +22,10 @@ abfragen, funktionieren weiter.
 - **2-Klick-Platzhalter:** iframes von YouTube, Vimeo und Google Maps in Artikelbeschreibungen und anderem HTML laden
   erst nach Klick („Video laden“ = nur dieses Mal) oder Zustimmung zur Kategorie („Immer laden“). Der Platzhalter
   nennt den Anbieter und verlinkt den Inhalt beim Anbieter. Später per Skript eingefügte iframes werden ebenfalls
-  ersetzt.
+  ersetzt. Dazu kommen iframes der 39 Dienste mit Einbettungen aus dem Katalog (z. B. Loom, Google Docs/Forms,
+  Calendly, Spotify, Typeform, OpenStreetMap): Server ohne führendes „www.“ verglichen, Beschriftung vom längsten
+  passenden Katalogeintrag, Kategorie aus „Dienste aus dem Katalog“ bzw. dem Katalog. Unbekannte Server bleiben
+  unverändert.
 - **Einwilligungsnachweis** (Einstellungen → Erweiterungen → Mignuti Consent): zufällige Einwilligungs-ID, Auswahl,
   Zeit, Sprache, Seite, Verkaufskanal – **keine IP-Adresse, keine Browserkennung**. Hash-Kette gegen nachträgliche
   Änderung (Prüfung im Modul), Filter, CSV-Export (Pro), automatische Löschung nach der Aufbewahrungsfrist (Standard 3 Jahre).
@@ -36,7 +39,7 @@ abfragen, funktionieren weiter.
   `#consent-settings` erreichbar.
 - **Nicht zugeordnete Cookies:** Nach einer Entscheidung meldet der Browser höchstens einmal täglich die *Namen* von
   Cookies und Speichereinträgen, die kein Dienst im Dialog nennt (nie Werte, keine IP-Adresse; höchstens 40 Namen je
-  Meldung, 10 Meldungen je Stunde und Client, höchstens 500 Namen insgesamt). Im Modul lassen sie sich einer Kategorie
+  Meldung, 10 Meldungen je Stunde und Client, 50 neue Namen je Stunde, höchstens 500 Namen insgesamt). Im Modul lassen sie sich einer Kategorie
   zuordnen (erscheinen dann im Reiter „Details“), ignorieren oder löschen.
 - **Cookie-Tabelle für die Datenschutzerklärung:** Der Platzhalter `[mignuti_consent_table]` in einem CMS-Text (oder
   einer Artikelbeschreibung) wird durch eine Tabelle je Kategorie ersetzt – Dienst, Anbieter, Zweck, Cookies,
@@ -44,9 +47,10 @@ abfragen, funktionieren weiter.
   `[mignuti_consent_table text="yes"]` ergänzt einen Textbaustein je Dienst, `button="no"` lässt den Knopf weg.
   Das Tabellen-Stylesheet lädt nur auf Seiten mit Tabelle.
 - **Website-Prüfung (Pro)** (Einstellungen → Erweiterungen → Mignuti Consent → „Website-Prüfung & Import“ bzw.
-  `bin/console mignuti-consent:scan [Verkaufskanal-ID] [--apply]`, per Cron planbar): ruft bis zu 40 Seiten des
-  Verkaufskanals ab (Startseite je Domain, Kategorien, Landingpages, zuletzt geänderte Artikel), erkennt Dienste aus
-  dem gemeinsamen Katalog (120 Dienste für Shopware, dieselben Daten wie in WordPress und TYPO3) an ihren Servern und typischen
+  `bin/console mignuti-consent:scan [Verkaufskanal-ID] [--apply]`, per Cron planbar): ruft den ganzen Verkaufskanal ab
+  (Startseite je Domain, Landingpages, Footer- und Service-Seiten, alle aktiven Kategorien, dann alle aktiven Artikel;
+  höchstens 1000 Seiten, Einstellung „Website-Prüfung: höchstens so viele Seiten“, 1–5000), erkennt Dienste aus
+  dem gemeinsamen Katalog (199 Dienste für Shopware, dieselben Daten wie in WordPress und TYPO3) an ihren Servern und typischen
   Code-Stellen und listet weitere fremde Server. Gefundene Dienste übernimmt man mit Kategorie in die Einstellung
   „Dienste aus dem Katalog“; sie erscheinen dann im Reiter „Details“ mit Anbieter, Zweck und Cookies.
   Abgerufen werden nur URLs der eigenen Domains (Weiterleitungen nur dorthin), mit einem signierten Header (HMAC mit
@@ -95,8 +99,8 @@ Domain und ihre Subdomains. Shops mit `APP_ENV=dev`/`test` oder nur unter lokale
 
 ## Content Security Policy
 Shopware setzt im Storefront keine CSP. Wer eine setzt, braucht für Mignuti Consent:
-- `script-src 'self' 'sha256-3XIeMbN9SwrP7RA4tr/O8te9DzDKMpndmrF5Jcg+uVM='` – Hash des Consent-Mode-Snippets im
-  `<head>` (gleich in allen Shops, solange sich das Plugin nicht ändert; ohne Consent Mode entfällt es). Shopwares eigene
+- `script-src 'self' 'sha256-g0pZE7b2tt8qiaiuAPhOCmcXwWVlgPKHhsZfo3iPkyk='` – Hash des Snippets im
+  `<head>` (Consent Mode und Anzeige der Platzhalter; gleich in allen Shops, seit 1.2.1 neu). Shopwares eigene
   Inline-Skripte brauchen zusätzlich eigene Freigaben.
 - `style-src 'self' 'unsafe-inline'` – das kritische CSS im `<head>` enthält die eingestellte Akzentfarbe (sein Hash
   ändert sich mit der Farbe); Shopware selbst braucht `unsafe-inline` ebenfalls.
@@ -105,15 +109,16 @@ Shopware setzt im Storefront keine CSP. Wer eine setzt, braucht für Mignuti Con
 Geprüft mit strenger CSP (ohne `unsafe-inline` für Skripte): keine Verstöße durch das Plugin.
 
 ## Technik
-- Templates: `layout/meta.html.twig` (Block `layout_head_javascript_tracking`: Consent Mode, kritisches CSS, Preload),
+- Templates: `layout/meta.html.twig` (Block `layout_head_javascript_tracking`: Head-Snippet, kritisches CSS),
   `base.html.twig` (Block `base_body_script`: Markup und Skript), `layout/cookie/cookie-permission.html.twig`
   (Shopwares Leiste leer, solange der Banner aktiv ist).
 - iframe-Filter auf der fertigen HTML-Antwort (`kernel.response`), für jeden Besucher gleich.
 - Cookies von Shopware und anderen Erweiterungen: ab 6.7.3 aus dem Cookie-Dienst des Kerns
   (`Shopware\Core\Content\Cookie\Service\CookieProvider`, sammelt auch `CookieGroupCollectEvent`, Apps und
   App-Skripte), davor und außerhalb des Storefronts aus `CookieProviderInterface`. Geprüft mit PayPal und Matomo.
-- Routen: `POST /mignuti-consent/log` (Nachweis, nur gleiche Herkunft, max. 2 KB, 60 je Stunde und Client – Zähler
-  als HMAC aus IP + Stunde in der Tabelle `mignuti_consent_state`, die IP wird nie gespeichert), `POST /mignuti-consent/unclassified` (Namen nicht zugeordneter Cookies,
+- Routen: `POST /mignuti-consent/log` (Nachweis, nur gleiche Herkunft, max. 2 KB, 120 je Stunde und Client (IPv4-Adresse
+  bzw. IPv6-/64-Netz), abgelehnte zeigt das Modul; setzt das Cookie `mignuti_consent` zusätzlich per HTTP, weil Safari
+  per JavaScript gesetzte Cookies nur 7 Tage behält – Zähler als HMAC aus IP + Stunde in der Tabelle `mignuti_consent_state`, die IP wird nie gespeichert), `POST /mignuti-consent/unclassified` (Namen nicht zugeordneter Cookies,
   max. 8 KB / 40 Namen, 10 je Stunde und Client), `GET /mignuti-consent/services` (Inhalt des Reiters „Details“),
   Admin-API `GET /api/_action/mignuti-consent/log[/csv]`, `GET|POST /api/_action/mignuti-consent/unclassified`,
   `GET|POST /api/_action/mignuti-consent/scan` und `…/import` (POST nur mit Pro, sonst 403),

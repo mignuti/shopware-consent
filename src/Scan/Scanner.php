@@ -19,8 +19,8 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Site scan (same as the WordPress plugin and the TYPO3 extension, WORD-124): fetches up to MAX_PAGES pages of one
- * sales channel over HTTP – only URLs on the channel's own domains (no SSRF), redirects only within them – finds
+ * Site scan (same as the WordPress plugin and the TYPO3 extension, WORD-124/WORD-175): fetches the whole shop – every
+ * page of one sales channel up to the limit "scanMaxPages" (default 1000) – over HTTP – only URLs on the channel's own domains (no SSRF), redirects only within them – finds
  * catalog services and other third-party hosts (Detector) and suggests the services for the setting "services".
  * Pages are fetched with a signed header (HMAC with the kernel secret, valid 10–20 minutes) and a random query
  * parameter (own HTTP cache key, so Shopware's cache never answers); with the header the storefront leaves the HTML
@@ -41,8 +41,22 @@ final class Scanner
      * Gate key for the Pro part (scheduled scan with report); not wired before the launch.
      */
     public const PRO_GATE = 'consent_scan';
+    /**
+     * Default page limit of the whole-site scan (setting "scanMaxPages", allowed 1–MAX_PAGES_LIMIT).
+     */
+    public const MAX_PAGES = 1000;
+    public const MAX_PAGES_LIMIT = 5000;
     private const KEY = 'scan.';
-    private const MAX_PAGES = 40;
+    /**
+     * Rows per database read while collecting the pages.
+     */
+    private const BATCH = 250;
+    private const LIVE_VERSION = '0fa91ce3e96a4bc2be4bd9ce752c3425';
+    /**
+     * Technical routes (fallback without SEO URL) and route names of the SEO URLs per page kind.
+     */
+    private const ROUTES = ['landing' => 'landingPage/', 'category' => 'navigation/', 'product' => 'detail/'];
+    private const ROUTE_NAMES = ['landing' => 'frontend.landing.page', 'category' => 'frontend.navigation.page', 'product' => 'frontend.detail.page'];
     private const MAX_HOSTS = 60;
     private const MAX_PAGES_PER_HIT = 5;
     private const MAX_BYTES = 1500000;
@@ -112,39 +126,97 @@ final class Scanner
     }
 
     /**
-     * Pages of the sales channel: the root of every domain, then category pages, landing pages and a few products
-     * (canonical SEO URLs of the domain's language).
+     * Page limit of the whole-site scan: setting "scanMaxPages" (default 1000, allowed 1–5000).
+     */
+    public function maxPages(string $channel = ''): int
+    {
+        try {
+            $v = $this->config->get(Settings::PREFIX . 'scanMaxPages', $channel !== '' ? $channel : null);
+        } catch (\Throwable) {
+            $v = null;
+        }
+
+        return \is_numeric($v) && (int) $v > 0 ? \max(1, \min(self::MAX_PAGES_LIMIT, (int) $v)) : self::MAX_PAGES;
+    }
+
+    /**
+     * Pages of the sales channel – the whole shop, most important first: the start page of every domain, then CMS
+     * pages (landing pages, categories of the footer and service navigation), all active visible categories of the
+     * main navigation, then all active products visible in the channel (main products, newest first). Per language
+     * one domain; canonical SEO URL of that language, otherwise the technical route (/navigation/…, /detail/…).
+     * Read in pages of BATCH rows straight from the tables (no entities loaded), deduplicated (trailing slash), own
+     * domains only, at most maxPages().
      *
      * @return list<string>
      */
     public function collectUrls(string $channel): array
     {
+        $max = $this->maxPages($channel);
+        $own = $this->ownOrigins($channel);
+        $seen = [];
+        $out = [];
+        $add = static function (string $url) use (&$seen, &$out, $own, $max): bool {
+            if (\count($out) >= $max) {
+                return false;
+            }
+            $url = (string) \strtok($url, '#');
+            $key = \rtrim($url, '/'); // "https://shop.de/de" and "https://shop.de/de/" are one page
+            if ($url !== '' && !isset($seen[$key]) && \in_array(self::origin($url), $own, true)) {
+                $seen[$key] = true;
+                $out[] = $url;
+            }
+
+            return \count($out) < $max;
+        };
+
         $domains = $this->db->fetchAllAssociative(
             'SELECT url, LOWER(HEX(language_id)) AS lang FROM sales_channel_domain WHERE sales_channel_id = UNHEX(:c) ORDER BY created_at',
             ['c' => $channel]
         );
-        $urls = [];
+        $langs = [];
         foreach ($domains as $d) {
-            if (\preg_match('#^https?://#i', (string) $d['url']) === 1) {
-                $urls[] = \rtrim((string) $d['url'], '/') . '/';
+            if (\preg_match('#^https?://#i', (string) $d['url']) !== 1) {
+                continue;
             }
+            $base = \rtrim((string) $d['url'], '/') . '/';
+            $add($base);
+            $langs[(string) $d['lang']] ??= $base;
         }
-        $first = $domains[0] ?? null;
-        if ($first !== null) {
-            $base = \rtrim((string) $first['url'], '/') . '/';
-            foreach (['frontend.navigation.page' => 25, 'frontend.landing.page' => 5, 'frontend.detail.page' => 10] as $route => $limit) {
-                $paths = $this->db->fetchFirstColumn(
-                    'SELECT seo_path_info FROM seo_url WHERE sales_channel_id = UNHEX(:c) AND language_id = UNHEX(:l)
-                     AND route_name = :r AND is_canonical = 1 AND is_deleted = 0 ORDER BY updated_at DESC, created_at DESC LIMIT ' . $limit,
-                    ['c' => $channel, 'l' => (string) $first['lang'], 'r' => $route]
-                );
-                foreach ($paths as $p) {
-                    $urls[] = $base . \ltrim((string) $p, '/');
+        $nav = $this->db->fetchAssociative(
+            'SELECT LOWER(HEX(navigation_category_id)) AS nav, LOWER(HEX(footer_category_id)) AS footer, LOWER(HEX(service_category_id)) AS service
+             FROM sales_channel WHERE id = UNHEX(:c)',
+            ['c' => $channel]
+        ) ?: [];
+        $menus = \array_values(\array_filter([(string) ($nav['footer'] ?? ''), (string) ($nav['service'] ?? '')], static fn (string $id): bool => \preg_match('/^[a-f0-9]{32}$/', $id) === 1));
+        $main = \preg_match('/^[a-f0-9]{32}$/', (string) ($nav['nav'] ?? '')) === 1 ? [(string) $nav['nav']] : [];
+
+        $phases = [
+            ['landing', []],
+            ['category', $menus],
+            ['category', $main],
+            ['product', []],
+        ];
+        foreach ($phases as [$kind, $roots]) {
+            if ($kind === 'category' && $roots === []) {
+                continue;
+            }
+            foreach ($langs as $lang => $base) {
+                for ($offset = 0; \count($out) < $max; $offset += self::BATCH) {
+                    $rows = $this->pageRows($kind, $channel, $lang, $roots, $offset);
+                    foreach ($rows as $r) {
+                        $path = (string) ($r['seo'] ?? '') !== '' ? (string) $r['seo'] : self::ROUTES[$kind] . (string) $r['id'];
+                        if (!$add($base . \ltrim($path, '/'))) {
+                            break 4;
+                        }
+                    }
+                    if (\count($rows) < self::BATCH) {
+                        break;
+                    }
                 }
             }
         }
 
-        return \array_slice(\array_values(\array_unique($urls)), 0, self::MAX_PAGES);
+        return $out;
     }
 
     /**
@@ -152,12 +224,15 @@ final class Scanner
      */
     public function start(string $channel): array
     {
+        $bases = $this->bases($channel);
         $state = [
             'status' => 'running',
             'channel' => $channel,
             'started' => \time(),
             'finished' => 0,
-            'urls' => $this->collectUrls($channel),
+            // compact entries "<index of the domain base>|<rest of the URL>": small state for thousands of pages
+            'bases' => $bases,
+            'urls' => self::pack($this->collectUrls($channel), $bases),
             'pos' => 0,
             'scanned' => 0,
             'failed' => 0,
@@ -191,7 +266,7 @@ final class Scanner
         $t0 = \microtime(true);
         $urls = (array) $state['urls'];
         while ((int) $state['pos'] < \count($urls) && \microtime(true) - $t0 < $budget) {
-            $url = (string) $urls[(int) $state['pos']];
+            $url = self::unpack((string) $urls[(int) $state['pos']], (array) ($state['bases'] ?? []));
             $state['pos'] = (int) $state['pos'] + 1;
             $html = $this->fetch($own, $url);
             if ($html === null) {
@@ -343,6 +418,130 @@ final class Scanner
         }
 
         return $rows;
+    }
+
+    /**
+     * Catalog services found so far (without the shop and the consent tool itself).
+     *
+     * @param array<string, mixed> $state
+     */
+    public static function foundCount(array $state): int
+    {
+        return \count(\array_diff(\array_keys((array) ($state['found'] ?? [])), ['shopware', 'mignuti_consent']));
+    }
+
+    /**
+     * One batch of pages: entity ID (hex) and its canonical SEO path in the language (or null).
+     *
+     * @param list<string> $roots category IDs whose trees are read (kind "category")
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function pageRows(string $kind, string $channel, string $lang, array $roots, int $offset): array
+    {
+        $seo = 'LEFT JOIN seo_url s ON s.foreign_key = x.id AND s.route_name = :route AND s.sales_channel_id = UNHEX(:c)
+                AND s.language_id = UNHEX(:l) AND s.is_canonical = 1 AND s.is_deleted = 0';
+        $params = ['c' => $channel, 'l' => $lang, 'v' => self::LIVE_VERSION, 'route' => self::ROUTE_NAMES[$kind]];
+        $limit = ' LIMIT ' . self::BATCH . ' OFFSET ' . $offset;
+        try {
+            if ($kind === 'landing') {
+                return $this->db->fetchAllAssociative(
+                    'SELECT LOWER(HEX(x.id)) AS id, MIN(s.seo_path_info) AS seo FROM landing_page x
+                     JOIN landing_page_sales_channel lc ON lc.landing_page_id = x.id AND lc.landing_page_version_id = x.version_id AND lc.sales_channel_id = UNHEX(:c)
+                     ' . $seo . '
+                     WHERE x.version_id = UNHEX(:v) AND x.active = 1
+                     GROUP BY x.id ORDER BY MIN(x.created_at), x.id' . $limit,
+                    $params
+                );
+            }
+            if ($kind === 'category') {
+                $tree = [];
+                foreach ($roots as $i => $root) {
+                    // below the root only (the root of the main navigation is the start page)
+                    $tree[] = 'x.path LIKE :p' . $i;
+                    $params['p' . $i] = '%|' . $root . '|%';
+                }
+
+                return $this->db->fetchAllAssociative(
+                    'SELECT LOWER(HEX(x.id)) AS id, MIN(s.seo_path_info) AS seo FROM category x
+                     ' . $seo . '
+                     WHERE x.version_id = UNHEX(:v) AND x.active = 1 AND x.visible = 1 AND x.type = \'page\' AND (' . \implode(' OR ', $tree) . ')
+                     GROUP BY x.id ORDER BY MIN(x.level), MIN(x.auto_increment)' . $limit,
+                    $params
+                );
+            }
+
+            // main products (variants share the layout); visibility is set on the main product
+            return $this->db->fetchAllAssociative(
+                'SELECT LOWER(HEX(x.id)) AS id, MIN(s.seo_path_info) AS seo FROM product x
+                 JOIN product_visibility pv ON pv.product_id = x.id AND pv.product_version_id = x.version_id AND pv.sales_channel_id = UNHEX(:c)
+                 ' . $seo . '
+                 WHERE x.version_id = UNHEX(:v) AND x.parent_id IS NULL AND x.active = 1
+                 GROUP BY x.id ORDER BY MAX(COALESCE(x.updated_at, x.created_at)) DESC, MIN(x.auto_increment)' . $limit,
+                $params
+            );
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Base URL (with trailing slash) of every domain of the channel, longest first.
+     *
+     * @return list<string>
+     */
+    private function bases(string $channel): array
+    {
+        $out = [];
+        foreach ($this->db->fetchFirstColumn('SELECT url FROM sales_channel_domain WHERE sales_channel_id = UNHEX(:c)', ['c' => $channel]) as $u) {
+            if (\preg_match('#^https?://#i', (string) $u) === 1) {
+                $out[] = \rtrim((string) $u, '/') . '/';
+            }
+        }
+        $out = \array_values(\array_unique($out));
+        \usort($out, static fn (string $a, string $b): int => \strlen($b) <=> \strlen($a));
+
+        return $out;
+    }
+
+    /**
+     * @param list<string> $urls
+     * @param list<string> $bases
+     *
+     * @return list<string>
+     */
+    private static function pack(array $urls, array $bases): array
+    {
+        $out = [];
+        foreach ($urls as $url) {
+            $entry = '-|' . $url;
+            foreach ($bases as $i => $base) {
+                if (\str_starts_with($url, $base)) {
+                    $entry = $i . '|' . \substr($url, \strlen($base));
+
+                    break;
+                }
+            }
+            $out[] = $entry;
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param array<int|string, mixed> $bases
+     */
+    private static function unpack(string $entry, array $bases): string
+    {
+        $parts = \explode('|', $entry, 2);
+        if (\count($parts) !== 2) {
+            return $entry; // full URL (state of version 1.1)
+        }
+        if ($parts[0] === '-') {
+            return $parts[1];
+        }
+
+        return \ctype_digit($parts[0]) && isset($bases[(int) $parts[0]]) ? (string) $bases[(int) $parts[0]] . $parts[1] : $entry;
     }
 
     /**

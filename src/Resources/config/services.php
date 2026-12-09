@@ -110,6 +110,6 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(AdminLogController::class)
         ->public()
-        ->args([service(LogRepository::class), service(UnclassifiedRepository::class), service(Catalog::class), service(License::class)])
+        ->args([service(LogRepository::class), service(UnclassifiedRepository::class), service(Catalog::class), service(License::class), service(StateStore::class)])
         ->tag('controller.service_arguments');
 };
