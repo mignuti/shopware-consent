@@ -50,6 +50,7 @@
               ok: 'Hash-Kette intakt: %n Einträge geprüft.',
               okShort:
                   ' Die ältesten Einträge wurden nach der Aufbewahrungsfrist gelöscht (Kette beginnt später).',
+              okPurged: ' Davon %n nach Ablauf der Aufbewahrungsfrist geleert.',
               broken: 'Hash-Kette unterbrochen (Stellen: %c) bei Eintrag %id – dort oder davor wurde ein Eintrag geändert, eingefügt oder gelöscht.',
               dropped:
                   '%n Entscheidungen der letzten 7 Tage wurden nicht protokolliert (mehr als 120 je Stunde von derselben Adresse). Läuft der Shop hinter einem Proxy oder CDN, muss dessen Adresse in TRUSTED_PROXIES stehen.',
@@ -107,6 +108,7 @@
               ok: 'Hash chain intact: %n entries checked.',
               okShort:
                   ' The oldest entries were deleted after the retention period (chain starts later).',
+              okPurged: ' %n of them emptied after their retention period.',
               broken: 'Hash chain broken (places: %c) at entry %id – there or before it an entry was changed, inserted or deleted.',
               dropped:
                   '%n decisions of the last 7 days were not logged (more than 120 per hour from the same address). If the shop runs behind a proxy or CDN, its address must be in TRUSTED_PROXIES.',
@@ -411,7 +413,10 @@
                             this.chainOk = !!d.chain.ok;
                             this.chainText = d.chain.ok
                                 ? T.ok.replace('%n', d.chain.checked) +
-                                  (d.chain.shortened ? T.okShort : '')
+                                  (d.chain.shortened ? T.okShort : '') +
+                                  (d.chain.purged
+                                      ? T.okPurged.replace('%n', d.chain.purged)
+                                      : '')
                                 : T.broken
                                       .replace('%c', d.chain.breakCount)
                                       .replace(

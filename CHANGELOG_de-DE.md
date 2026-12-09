@@ -1,3 +1,10 @@
+# 1.2.2
+
+- Einwilligungsnachweis: Die Aufbewahrungsfrist gilt jetzt für jeden Verkaufskanal einzeln. Bisher löschte ein Kanal mit
+  kurzer Frist auch die Einträge von Kanälen mit längerer. Weil alle Kanäle eine gemeinsame Hash-Kette haben, wird ein
+  abgelaufener Eintrag zwischen noch aufzubewahrenden geleert (Entscheidung, Einwilligungs-ID, Sprache und Seite entfernt)
+  und später gelöscht; die Kette bleibt prüfbar.
+
 # 1.2.1
 
 - Safari: Die Einwilligung gilt jetzt über die ganze eingestellte Dauer. Safari löscht per JavaScript gesetzte Cookies

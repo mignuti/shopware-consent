@@ -1,3 +1,10 @@
+# 1.2.2
+
+- Consent log: the retention period now applies to each sales channel separately. Before, a channel with a short period
+  also deleted the entries of channels with a longer one. Because all channels share one hash chain, an expired entry
+  between entries that are still kept is emptied (decision, consent ID, language and page removed) and deleted later; the
+  chain stays verifiable.
+
 # 1.2.1
 
 - Safari: the consent now lasts for the full configured lifetime. Safari deletes cookies written by JavaScript after

@@ -92,7 +92,7 @@ final class ConsentController
         try {
             $this->log->add($row);
             if (\random_int(1, 50) === 1) {
-                $this->log->purge((int) $s['logDays']);
+                $this->log->purge(fn (string $id): int => (int) $this->settings->forSalesChannel($id !== '' ? $id : null)['logDays']);
             }
         } catch (\Throwable $e) {
             $this->logger->warning('mignuti_consent: log write failed: ' . $e->getMessage());
