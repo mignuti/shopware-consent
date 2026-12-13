@@ -27,8 +27,10 @@ abfragen, funktionieren weiter.
   passenden Katalogeintrag, Kategorie aus „Dienste aus dem Katalog“ bzw. dem Katalog. Unbekannte Server bleiben
   unverändert.
 - **Einwilligungsnachweis** (Einstellungen → Erweiterungen → Mignuti Consent): zufällige Einwilligungs-ID, Auswahl,
-  Zeit, Sprache, Seite, Verkaufskanal – **keine IP-Adresse, keine Browserkennung**. Hash-Kette gegen nachträgliche
-  Änderung (Prüfung im Modul), Filter, CSV-Export (Pro), automatische Löschung nach der Aufbewahrungsfrist (Standard 3 Jahre).
+  Zeit, Sprache, Seite, Verkaufskanal – **keine IP-Adresse, keine Browserkennung**. Hash-Kette mit Prüfung im
+  Modul (hilft, versehentliche und einfache nachträgliche Änderungen zu erkennen; wer Schreibzugriff auf die Datenbank
+  hat, kann sie neu berechnen), Filter, CSV-Export (Pro; bis 1.000.000 Einträge, sonst die neuesten – der Dateiname
+  nennt es), automatische Löschung nach der Aufbewahrungsfrist (Standard 3 Jahre).
 - **Barrierefrei:** Fokusfalle im Dialog, Tastatur (Tab, Esc, Pfeiltasten in den Reitern), ARIA, Ziele ≥ 44 px,
   Akzentfarbe mit automatischer Kontrastkorrektur (WCAG AA), Hell/Dunkel/Automatisch.
 - **Schnell und ohne Fremd-Requests:** ein `defer`-Skript am Seitenende und ein vorab geladenes, nicht blockierendes
@@ -83,7 +85,8 @@ Einwilligungsnachweis mit Hash-Kette und Prüfung.
 - CSV-Export des Einwilligungsnachweises.
 
 Den Schlüssel trägt man unter Erweiterungen → Mignuti Consent → Konfigurieren → „Lizenz (Pro)“ bei „Alle
-Verkaufskanäle“ ein (oder als Umgebungsvariable `MIGNUTI_CONSENT_LICENSE_KEY`). Er wird offline geprüft (Ed25519-
+Verkaufskanäle“ ein, oder als Variable `MIGNUTI_CONSENT_LICENSE_KEY`. Vorrang: Umgebungsvariable des Servers, dann
+`.env`/`.env.local` des Shops, dann die Einstellung. Er wird offline geprüft (Ed25519-
 Signatur, Domain, Ablaufdatum) – das Plugin sendet nichts an Mignuti Media. Ein Schlüssel gilt für die eingetragene
 Domain und ihre Subdomains. Shops mit `APP_ENV=dev`/`test` oder nur unter lokalen bzw. Staging-Domains (`localhost`,
 `*.test`, `*.local`, `staging.*` …) erhalten Pro ohne Schlüssel. Nach Ablauf läuft das Plugin als Free-Version weiter.

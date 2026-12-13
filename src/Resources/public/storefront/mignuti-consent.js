@@ -566,7 +566,8 @@
 			var seen = {};
 			var add = function (n, t) {
 				n = String(n || '').replace(/^\s+|\s+$/g, '');
-				if (!n || n.length > 100 || !/^[\x21-\x7E]+$/.test(n) || seen[t + n]) {
+				// Characters the endpoint refuses (; , = " \ < >): one such name would get the whole report rejected.
+				if (!n || n.length > 100 || !/^[\x21-\x7E]+$/.test(n) || /[;,="\\<>]/.test(n) || seen[t + n]) {
 					return;
 				}
 				seen[t + n] = 1;

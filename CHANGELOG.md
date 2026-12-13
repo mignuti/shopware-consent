@@ -1,3 +1,15 @@
+# 1.2.4
+
+- Consent log: the CSV export stopped at 200,000 entries and left out the newest ones without saying so. It now holds up
+  to 1,000,000 entries; with more, the newest are kept and the file name says so.
+- Consent log: faster deletion of expired entries with large logs (database index per sales channel).
+- The licence key from the variable `MIGNUTI_CONSENT_LICENSE_KEY` in the shop's `.env` file now works; before, only a
+  variable of the server did.
+- Faster pages that do not come from the cache: the service catalog is no longer read for every page and AJAX response.
+- Unclassified cookies: a cookie name with characters the shop does not accept no longer prevents the whole report.
+- Clearer texts about the hash chain: it helps to notice accidental and simple later changes; anyone with write access to
+  the database can recompute it.
+
 # 1.2.3
 
 - Service catalog: renamed providers (Leadfeeder/Dealfront, Lime Connect/Userlike, DYMATRIX/econda, VWO/Wingify, rapidmail and others) and their privacy links updated; newly measured YouTube and Vimeo entries, cookie list for ADCELL.

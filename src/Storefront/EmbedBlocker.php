@@ -157,9 +157,9 @@ final class EmbedBlocker
      */
     public static function fromCatalog(string $lang, array $categories, array $catLabels, string $privacyUrl, string $services, string $enabled): self
     {
-        $parsed = ServiceCatalog::parse($services);
+        $embeds = ServiceCatalog::embeds();
 
-        return new self($lang, $categories, $catLabels, $privacyUrl, self::prefixes(ServiceCatalog::catalog(), $parsed['cats'], $enabled));
+        return new self($lang, $categories, $catLabels, $privacyUrl, self::prefixes($embeds, ServiceCatalog::parse($services, $embeds)['cats'], $enabled));
     }
 
     public function filter(string $html): string

@@ -114,12 +114,7 @@ final class Renderer
         $f = Texts::FIXED[$lang];
         $cookies = $this->map->cookies((string) $s['map']);
         $links = $this->links($s, $t, $pages);
-        $embedCats = [
-            'youtube' => CookieMap::embedCategory('youtube', $cookies),
-            'vimeo' => CookieMap::embedCategory('vimeo', $cookies),
-            'maps' => 'marketing',
-        ];
-        $blocker = $s['embeds'] ? EmbedBlocker::fromCatalog($lang, $embedCats, $t, $links['privacyUrl'], (string) $s['services'], (string) $s['cats']) : null;
+        $blocker = $this->blocker($s, $lang, $t, $cookies, $links['privacyUrl']);
 
         // --- head
         $fill = Ci::fill($s['accent']);
@@ -184,7 +179,6 @@ final class Renderer
         }
 
         $radius = Ci::RADII[$s['radius']];
-        $payload = $this->catalog->payload($s, $lang, $t);
         $config = [
             'v' => $s['version'],
             'c' => $s['cats'],
@@ -199,7 +193,7 @@ final class Renderer
                 'dark' => Ci::vars($s['accent'], 'dark', $radius),
             ],
             't' => ['saved' => $f['saved'], 'id' => $f['idLabel'], 'change' => $f['change']],
-            'sv' => $this->router->generate('frontend.mignuti-consent.services', ['h' => Catalog::hash($payload), 'l' => $lang]),
+            'sv' => $this->router->generate('frontend.mignuti-consent.services', ['h' => $this->catalog->version($s, $lang, $t), 'l' => $lang]),
             'u' => $s['unclassified'] ? $this->router->generate('frontend.mignuti-consent.unclassified') : '',
             'ue' => 0,
         ];
@@ -230,6 +224,19 @@ final class Renderer
                 . '<script defer src="' . $this->e($this->asset('mignuti-consent-shopware.min.js')) . '"></script>',
             'embeds' => $blocker,
         ];
+    }
+
+    /**
+     * Only the embed filter – for AJAX fragments, which get no banner.
+     *
+     * @param array<string, mixed> $s settings
+     * @param array{privacy: string, imprint: string} $pages
+     */
+    public function embeds(array $s, string $lang, array $pages): ?EmbedBlocker
+    {
+        $t = $this->texts($lang);
+
+        return $this->blocker($s, $lang, $t, $this->map->cookies((string) $s['map']), $this->links($s, $t, $pages)['privacyUrl']);
     }
 
     /**
@@ -264,6 +271,25 @@ final class Renderer
         }
 
         return $out;
+    }
+
+    /**
+     * @param array<string, mixed> $s settings
+     * @param array<string, string> $t texts
+     * @param array<string, mixed> $cookies CookieMap::cookies()
+     */
+    private function blocker(array $s, string $lang, array $t, array $cookies, string $privacyUrl): ?EmbedBlocker
+    {
+        if (!$s['embeds']) {
+            return null;
+        }
+        $categories = [
+            'youtube' => CookieMap::embedCategory('youtube', $cookies),
+            'vimeo' => CookieMap::embedCategory('vimeo', $cookies),
+            'maps' => 'marketing',
+        ];
+
+        return EmbedBlocker::fromCatalog($lang, $categories, $t, $privacyUrl, (string) $s['services'], (string) $s['cats']);
     }
 
     /**

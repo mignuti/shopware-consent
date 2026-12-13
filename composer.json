@@ -1,7 +1,7 @@
 {
   "name": "mignuti/shopware-consent",
-  "description": "Mignuti Consent for Shopware 6: self-hosted opt-in cookie banner with Google Consent Mode v2, 2-click placeholders for videos and maps and a tamper-evident consent log. Replaces the surface of the built-in cookie consent and keeps it in sync.",
-  "version": "1.2.3",
+  "description": "Mignuti Consent for Shopware 6: self-hosted opt-in cookie banner with Google Consent Mode v2, 2-click placeholders for videos and maps and a consent log with hash chain. Replaces the surface of the built-in cookie consent and keeps it in sync.",
+  "version": "1.2.4",
   "type": "shopware-platform-plugin",
   "license": "GPL-2.0-or-later",
   "authors": [
@@ -31,7 +31,7 @@
     },
     "description": {
       "de-DE": "Opt-in-Cookie-Banner ohne Fremddienst: Ablehnen gleichwertig, Google Consent Mode v2, 2-Klick-Platzhalter für Videos und Karten, Einwilligungsnachweis mit Hash-Kette.",
-      "en-GB": "Self-hosted opt-in cookie banner: equal reject button, Google Consent Mode v2, 2-click placeholders for videos and maps, tamper-evident consent log, synced with Shopware."
+      "en-GB": "Self-hosted opt-in cookie banner: equal reject button, Google Consent Mode v2, 2-click placeholders for videos and maps, consent log with hash chain, synced with Shopware."
     },
     "manufacturerLink": {
       "de-DE": "https://mignuti.com",

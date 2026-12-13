@@ -133,10 +133,11 @@ final class Catalog
     /**
      * @param array<string, mixed> $s settings (Settings::forSalesChannel())
      * @param array<string, string> $texts resolved texts
+     * @param bool $withServices false: without the services of the shared catalog (see version())
      *
      * @return array<string, mixed>
      */
-    public function payload(array $s, string $lang, array $texts): array
+    public function payload(array $s, string $lang, array $texts, bool $withServices = true): array
     {
         $l = self::LABELS[$lang];
         $days = \sprintf($l['days'], (int) $s['days']);
@@ -175,7 +176,8 @@ final class Catalog
             ];
         }
         // Services the site scan / import added (setting "services", own services in "customServices").
-        foreach (ServiceCatalog::rows((string) ($s['services'] ?? ''), (string) ($s['customServices'] ?? ''), $lang, (int) $s['days']) as $cat => $rows) {
+        $services = $withServices ? ServiceCatalog::rows((string) ($s['services'] ?? ''), (string) ($s['customServices'] ?? ''), $lang, (int) $s['days']) : [];
+        foreach ($services as $cat => $rows) {
             if ($rows !== []) {
                 \array_push($byCat[$cat], ...$rows);
             }
@@ -218,11 +220,20 @@ final class Catalog
     }
 
     /**
-     * Short content hash, part of the URL so that browsers fetch the list again after a change.
+     * Short content hash, part of the URL so that browsers fetch the list again after a change. Runs on every page: the
+     * payload without the shared catalog (decoding it takes about 3 ms) plus what the catalog part depends on.
+     *
+     * @param array<string, mixed> $s settings (Settings::forSalesChannel())
+     * @param array<string, string> $texts resolved texts
      */
-    public static function hash(array $payload): string
+    public function version(array $s, string $lang, array $texts): string
     {
-        $json = \json_encode($payload, \JSON_UNESCAPED_UNICODE);
+        $json = \json_encode([
+            $this->payload($s, $lang, $texts, false),
+            $s['services'] ?? '',
+            $s['customServices'] ?? '',
+            ServiceCatalog::hash(),
+        ], \JSON_UNESCAPED_UNICODE);
 
         return \substr(\hash('sha256', \is_string($json) ? $json : ''), 0, 12);
     }

@@ -32,6 +32,11 @@ final class ServiceCatalog
     private static ?array $catalog = null;
 
     /**
+     * @var array{hash: string, embeds: array<string, array<string, mixed>>}|null
+     */
+    private static ?array $index = null;
+
+    /**
      * Catalog entries for Shopware: general ones and those marked "shopware" (not WordPress/JTL core entries).
      *
      * @return array<string, array<string, mixed>>
@@ -52,18 +57,39 @@ final class ServiceCatalog
     }
 
     /**
+     * The catalog entries with iframe prefixes, reduced to what the embed placeholders need. Read on every page, hence a
+     * PHP file (OPcache) next to the catalog, built with it by shopware/tools/sync-consent.py.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function embeds(): array
+    {
+        return self::index()['embeds'];
+    }
+
+    /**
+     * Short checksum of the catalog file.
+     */
+    public static function hash(): string
+    {
+        return self::index()['hash'];
+    }
+
+    /**
      * Parses the setting "services": "key" or "key:category"; unknown keys and categories are skipped.
+     *
+     * @param array<string, mixed>|null $known entries to look the keys up in, null = the whole catalog
      *
      * @return array{keys: list<string>, cats: array<string, string>}
      */
-    public static function parse(string $value): array
+    public static function parse(string $value, ?array $known = null): array
     {
         $list = \preg_split('/[\s,;]+/', (string) \preg_replace('/\s*:\s*/', ':', $value)) ?: [];
         $out = ['keys' => [], 'cats' => []];
         foreach ($list as $entry) {
             $parts = \array_map('trim', \explode(':', \trim($entry), 2));
             $k = \strtolower($parts[0]);
-            if ($k === '' || $k === 'mignuti_consent' || !isset(self::catalog()[$k])) {
+            if ($k === '' || $k === 'mignuti_consent' || !isset(($known ?? self::catalog())[$k])) {
                 continue;
             }
             if (!\in_array($k, $out['keys'], true)) {
@@ -209,6 +235,14 @@ final class ServiceCatalog
         $name = \trim($name);
 
         return \preg_match('/^[\x21-\x7E]{1,100}$/', $name) === 1 && \strpbrk($name, ';,="\\<>') === false ? $name : '';
+    }
+
+    /**
+     * @return array{hash: string, embeds: array<string, array<string, mixed>>}
+     */
+    private static function index(): array
+    {
+        return self::$index ??= require \dirname(__DIR__) . '/Resources/data/embeds.php';
     }
 
     private static function lang(mixed $v, string $lang): string

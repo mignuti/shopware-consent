@@ -31,8 +31,9 @@ use Symfony\Contracts\Service\ResetInterface;
  *    of all sales channel domains, so the administration may run on another domain.
  *  - After expiry the plugin keeps running as the free version; data and settings are never removed.
  *
- * Key: setting "Licence key" (global, Extensions → Mignuti Consent → Configure) or the environment variable
- * MIGNUTI_CONSENT_LICENSE_KEY.
+ * Key, first one that is not empty: environment variable MIGNUTI_CONSENT_LICENSE_KEY of the server, the same variable in
+ * the shop's .env/.env.local (Symfony puts these values into $_ENV/$_SERVER, not into getenv(), and never overwrites a
+ * variable of the server), setting "Licence key" (global, Extensions → Mignuti Consent → Configure).
  */
 final class License implements ResetInterface
 {
@@ -103,9 +104,10 @@ final class License implements ResetInterface
      */
     public function keyWithSource(): array
     {
-        $env = \getenv(self::ENV);
-        if (\is_string($env) && \trim($env) !== '') {
-            return [\trim($env), 'env'];
+        foreach ([\getenv(self::ENV), $_ENV[self::ENV] ?? null, $_SERVER[self::ENV] ?? null] as $env) {
+            if (\is_string($env) && \trim($env) !== '') {
+                return [\trim($env), 'env'];
+            }
         }
         try {
             $v = $this->config->get(self::CONFIG_KEY);

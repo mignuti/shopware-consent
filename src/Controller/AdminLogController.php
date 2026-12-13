@@ -72,7 +72,11 @@ final class AdminLogController
         }
         $filter = self::filter($request);
         $log = $this->log;
+        $total = $log->count($filter);
         $res = new StreamedResponse(static function () use ($log, $filter): void {
+            if (\function_exists('set_time_limit')) {
+                @\set_time_limit(600);
+            }
             echo "\xEF\xBB\xBF" . self::csvLine(['id', 'date_utc', 'sales_channel', 'consent_id', 'config_version', 'preferences', 'statistics', 'marketing', 'action', 'language', 'page', 'prev_hash', 'entry_hash']);
             $log->each($filter, static function (array $r): void {
                 echo self::csvLine([
@@ -83,7 +87,7 @@ final class AdminLogController
             });
         });
         $res->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $res->headers->set('Content-Disposition', 'attachment; filename="mignuti-consent-log-' . \gmdate('Ymd-His') . '.csv"');
+        $res->headers->set('Content-Disposition', 'attachment; filename="' . self::csvName($total) . '"');
         $res->headers->set('Cache-Control', 'no-store');
 
         return $res;
@@ -124,6 +128,14 @@ final class AdminLogController
         $this->catalog->forgetDecided();
 
         return new JsonResponse(['ok' => true], 200, ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * File name of the CSV export; says so when the export limit leaves out older rows.
+     */
+    public static function csvName(int $total, int $max = LogRepository::EXPORT_MAX): string
+    {
+        return 'mignuti-consent-log-' . \gmdate('Ymd-His') . ($total > $max ? '-newest-' . $max . '-of-' . $total : '') . '.csv';
     }
 
     /**

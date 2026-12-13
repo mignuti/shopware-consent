@@ -24,7 +24,7 @@
         ? {
               title: 'Mignuti Consent – Einwilligungsnachweis',
               toTools: 'Website-Prüfung & Import',
-              intro: 'Jede Entscheidung im Banner: zufällige Einwilligungs-ID, Auswahl, Zeit, Sprache, Seite. Keine IP-Adresse, keine Browserkennung. Die Hash-Kette zeigt, ob Einträge nachträglich geändert wurden.',
+              intro: 'Jede Entscheidung im Banner: zufällige Einwilligungs-ID, Auswahl, Zeit, Sprache, Seite. Keine IP-Adresse, keine Browserkennung. Die Hash-Kette hilft, versehentliche und einfache nachträgliche Änderungen zu erkennen; wer Schreibzugriff auf die Datenbank hat, kann sie neu berechnen.',
               d30: 'Letzte 30 Tage',
               all: 'Gesamt',
               accept: 'Akzeptiert',
@@ -82,7 +82,7 @@
         : {
               title: 'Mignuti Consent – Consent log',
               toTools: 'Site scan & import',
-              intro: 'Every decision in the banner: random consent ID, choice, time, language, page. No IP address, no user agent. The hash chain shows whether entries were changed afterwards.',
+              intro: 'Every decision in the banner: random consent ID, choice, time, language, page. No IP address, no user agent. The hash chain helps to notice accidental and simple later changes; anyone with write access to the database can recompute it.',
               d30: 'Last 30 days',
               all: 'Total',
               accept: 'Accepted',
@@ -466,7 +466,11 @@
                         var url = URL.createObjectURL(res.data);
                         var a = document.createElement('a');
                         a.href = url;
-                        a.download = 'mignuti-consent-log.csv';
+                        // the server's name says when older entries are left out
+                        var name = /filename="?([^";]+)/.exec(
+                            (res.headers || {})['content-disposition'] || ''
+                        );
+                        a.download = name ? name[1] : 'mignuti-consent-log.csv';
                         document.body.appendChild(a);
                         a.click();
                         a.remove();

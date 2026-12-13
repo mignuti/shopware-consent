@@ -30,7 +30,10 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 final class StorefrontSubscriber implements EventSubscriberInterface, ResetInterface
 {
-    private ?EmbedBlocker $blocker = null;
+    /**
+     * @var (\Closure(): ?EmbedBlocker)|null embed filter of the page; fragments build it only if they contain an iframe
+     */
+    private ?\Closure $blocker = null;
 
     /**
      * @var array{0: array<string, mixed>, 1: string}|null settings + language for the cookie table marker
@@ -73,19 +76,23 @@ final class StorefrontSubscriber implements EventSubscriberInterface, ResetInter
                 'imprint' => $this->page('core.basicInformation.imprintPage', $channel),
             ];
             $lang = self::language($event->getRequest());
+            if (self::isFragment($event->getRequest())) {
+                // AJAX fragments (off-canvas, modals, CMS widgets) get no second banner – only the embed filter.
+                if ($s['active']) {
+                    $this->table = [$s, $lang];
+                    $this->blocker = fn (): ?EmbedBlocker => $this->renderer->embeds($s, $lang, $pages);
+                }
+
+                return;
+            }
             $legal = $s['legalNoBanner'] && self::isLegalPage($event->getRequest(), $event->getParameters(), $pages, $s);
             $out = $this->renderer->render($s, $lang, $pages, $legal);
             if ($out === null) {
                 return;
             }
             $this->table = [$s, $lang];
-            if ($event->getRequest()->isXmlHttpRequest() || $event->getRequest()->attributes->get('_route') === 'frontend.cms.page') {
-                // AJAX fragments (off-canvas, modals, CMS widgets) get no second banner – only the embed filter.
-                $this->blocker = $out['embeds'];
-
-                return;
-            }
-            $this->blocker = $out['embeds'];
+            $embeds = $out['embeds'];
+            $this->blocker = static fn (): ?EmbedBlocker => $embeds;
             $event->setParameter('mignutiConsent', ['head' => $out['head'], 'body' => $out['body'], 'scripts' => $out['scripts']]);
         } catch (\Throwable) {
         }
@@ -112,7 +119,8 @@ final class StorefrontSubscriber implements EventSubscriberInterface, ResetInter
             if (!\is_string($html) || $html === '') {
                 return;
             }
-            $filtered = $this->blocker !== null ? $this->blocker->filter($html) : $html;
+            $blocker = $this->blocker !== null && \stripos($html, '<iframe') !== false ? ($this->blocker)() : null;
+            $filtered = $blocker !== null ? $blocker->filter($html) : $html;
             if ($this->table !== null && \str_contains($filtered, '[mignuti_consent_table')) {
                 $filtered = $this->tables($filtered);
             }
@@ -166,6 +174,15 @@ final class StorefrontSubscriber implements EventSubscriberInterface, ResetInter
         $locale = (string) ($request->attributes->get('_locale') ?: $request->getLocale());
 
         return \str_starts_with(\strtolower($locale), 'de') ? 'de' : 'en';
+    }
+
+    /**
+     * AJAX responses, CMS pages in a modal, header and footer of Shopware 6.7 (ESI): no own page.
+     */
+    private static function isFragment(Request $request): bool
+    {
+        return $request->isXmlHttpRequest()
+            || \in_array($request->attributes->get('_route'), ['frontend.cms.page', 'frontend.header', 'frontend.footer'], true);
     }
 
     /**

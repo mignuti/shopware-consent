@@ -17,7 +17,8 @@ use Mignuti\Consent\Support\NamedLock;
  * Consent proof table mignuti_consent_log (Migration/). Append-only from the storefront; rows are only deleted after
  * the retention period. Stores no IP address and no user agent.
  *
- * Hash chain (tamper evidence, same scheme as typo3/mignuti_consent and the JTL plugin): every row stores the hash of
+ * Hash chain (shows accidental and simple later changes; whoever can write to the database can recompute it – no proof
+ * against that; same scheme as typo3/mignuti_consent and the JTL plugin): every row stores the hash of
  * its predecessor (prev_hash) and entry_hash = SHA-256(prev_hash | canonical row data). The first row chains to an
  * anchor derived from the shop's APP_SECRET. Changing, inserting or deleting a row in the middle breaks the chain from
  * that row on (verifyChain()). Deleting the oldest rows (retention) only shortens it.
@@ -30,6 +31,11 @@ final class LogRepository
 {
     public const TABLE = 'mignuti_consent_log';
     public const ACTIONS = ['accept', 'reject', 'save', 'api'];
+
+    /**
+     * Upper limit of the CSV export; when it applies, the NEWEST rows are exported.
+     */
+    public const EXPORT_MAX = 1000000;
 
     private const MAX_BREAKS = 200;
     private const PURGED = 'purged';
@@ -148,14 +154,23 @@ final class LogRepository
     }
 
     /**
-     * Calls $callback for every matching row (oldest first), in batches – for the CSV export.
+     * Calls $callback for every matching row (oldest first), in batches – for the CSV export. If more than $max rows
+     * match, only the NEWEST $max rows are passed.
      *
      * @param array<string, mixed> $filter
      */
-    public function each(array $filter, callable $callback, int $max = 200000): int
+    public function each(array $filter, callable $callback, int $max = self::EXPORT_MAX): int
     {
         $last = 0;
         $n = 0;
+        if ($this->count($filter) > $max) {
+            [$where, $params] = $this->where($filter);
+            $first = $this->db->fetchOne(
+                'SELECT id FROM `' . self::TABLE . '`' . $where . ' ORDER BY id DESC LIMIT 1 OFFSET ' . \max(0, $max - 1),
+                $params
+            );
+            $last = \max(0, (int) $first - 1);
+        }
         do {
             [$where, $params] = $this->where($filter);
             $params['last'] = $last;

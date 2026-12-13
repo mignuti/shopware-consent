@@ -1,3 +1,18 @@
+# 1.2.4
+
+- Einwilligungsnachweis: Der CSV-Export brach bei 200.000 Einträgen ohne Hinweis ab und ließ die neuesten weg. Er
+  enthält jetzt bis zu 1.000.000 Einträge; sind es mehr, bleiben die neuesten, und der Dateiname nennt es.
+- Einwilligungsnachweis: Abgelaufene Einträge werden bei großen Nachweisen schneller gelöscht (Datenbank-Index je
+  Verkaufskanal).
+- Der Lizenzschlüssel aus der Variable `MIGNUTI_CONSENT_LICENSE_KEY` in der `.env`-Datei des Shops wirkt jetzt; bisher
+  galt nur eine Umgebungsvariable des Servers.
+- Schnellere Seiten, die nicht aus dem Cache kommen: Der Dienste-Katalog wird nicht mehr für jede Seite und jede
+  AJAX-Antwort eingelesen.
+- Nicht zugeordnete Cookies: Ein Cookie-Name mit Zeichen, die der Shop nicht annimmt, verhindert nicht mehr die ganze
+  Meldung.
+- Klarere Texte zur Hash-Kette: Sie hilft, versehentliche und einfache nachträgliche Änderungen zu erkennen; wer
+  Schreibzugriff auf die Datenbank hat, kann sie neu berechnen.
+
 # 1.2.3
 
 - Dienste-Katalog: umbenannte Anbieter (Leadfeeder/Dealfront, Lime Connect/Userlike, DYMATRIX/econda, VWO/Wingify, rapidmail u. a.) und ihre Datenschutz-Links aktualisiert; neu gemessene Einträge bei YouTube und Vimeo, Cookie-Liste für ADCELL.
